@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101929">
+<title>双骰试航 · 星港食堂</title>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i data-icon="orbit"></i>星港食堂</div><div class="mode">双骰试航</div>
+  <nav><button data-act="help" aria-label="玩法说明"><i data-icon="help"></i><span>玩法</span></button>
+    <button data-act="reset" aria-label="重置试航"><i data-icon="reset"></i><span>重置</span></button>
+    <button id="leave" data-act="leave" hidden>返回食堂</button>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="雾星棋盘">
+    <div class="hud"><div><i data-icon="pin"></i>雾星<span id="place"></span></div><div id="cargo"></div></div>
+    <div class="sky" aria-hidden="true"></div>
+    <div id="art"></div>
+    <div id="hint"></div>
+  </section>
+  <aside aria-label="试航操作"><div id="panel"></div></aside>
+</main>
+<div id="live" class="sr" role="status"></div>
+<dialog id="modal" aria-labelledby="popTitle"></dialog>
+<noscript>请启用浏览器的 JavaScript。</noscript>
+<script src="./logic.js"></script>
+<script src="./art.js"></script>
+<script src="./play.js"></script>
+</body>
+</html>

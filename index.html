@@ -1,0 +1,3706 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b141e">
+  <title>星港食堂 · 双骰版</title>
+  <style>
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --black: #0c151f;
+  --slate: #14212e;
+  --text: #edf3f6;
+  --sub: #a6b8c8;
+  --faint: #7890a4;
+  --line: #2b3b4a;
+  --amber: #ffc26e;
+  --mint: #79e2c4;
+  --lilac: #c8b7ff;
+  --red: #ff9285;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  font: 15px/1.55 'Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;
+  color: var(--text);
+  background: var(--black);
+  -webkit-tap-highlight-color: transparent;
+}
+body, h1, h2, h3, p { margin: 0 }
+body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior: none }
+#app { margin: auto; max-width: 2100px; min-height: 100vh; min-height: 100dvh }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0;
+  touch-action: manipulation; transition: color .14s, background-color .14s, border-color .14s, transform .12s }
+button, canvas, header, #location, #trip, #guide { user-select: none; -webkit-user-select: none }
+button:focus-visible { outline: 3px solid #8cc7ff; outline-offset: 3px }
+button:disabled { cursor: default }
+button:not(:disabled):active { transform: scale(.975) }
+svg { width: 1.28em; height: 1.28em; display: inline-block; vertical-align: middle; flex-shrink: 0 }
+i { font-style: normal; display: inline-flex; align-items: center; justify-content: center }
+strong, b { font-weight: 650 }
+header { height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  background: #0c151f; border-bottom: 1px solid var(--line); padding: 0 clamp(16px,2.3vw,48px);
+  position: relative; z-index: 2 }
+.brand, .tools, #chart, .tool, .star, .track, .button, .row, .badge, .stash, .item, .eyebrow,
+  .mark, .route-note, #location, #trip, #guide, .counter, .pantryMini, .inline { display:flex; align-items:center }
+.brand { gap: 11px; font-size: 22px; letter-spacing: .065em; white-space: nowrap }
+.brand span { color: var(--amber); display: flex; font-size: 30px }
+.tools { justify-content: flex-end; gap: 6px }
+.tool { height: 40px; padding: 0 10px; border-radius: 9px; color: var(--sub); justify-content: center; gap: 6px; font-size: 15px }
+.tool.reset { border: 1px solid #354657; padding: 0 14px; margin-left: 5px; font-size: 14px }
+#chart { justify-content: center; font-size: 15px; font-weight: 650 }
+.star { gap: 9px; border-radius: 7px; height: 46px; padding: 0 7px; position: relative; color: var(--sub); white-space: nowrap }
+.star svg { width: 22px; height: 22px }
+.star.here { color: var(--text) }
+.star.here::after { content:''; position:absolute; bottom: -4px; left:35%; right:35%; height:3px; border-radius:5px; background:var(--amber) }
+.star.on svg { color: var(--amber); filter: drop-shadow(0 0 8px #ffb95a70) }
+.star.on { color: var(--amber) }
+.star.off { color: #96a8b9 }
+.star .locked svg { width: 14px; height: 14px }
+.track { width: clamp(30px,5vw,95px); border-bottom:2px dashed #3d5061; margin: 0 7px }
+.track.on { border-bottom: 2px solid var(--amber); box-shadow: 0 0 9px #f2b87050 }
+.counter { padding-left: 14px; margin-left: 16px; border-left: 1px solid #394856; color:var(--sub);
+  font: bold 16px/20px var(--mono); letter-spacing:.04em; gap: 6px }
+.counter b { color: var(--amber) }
+#chart.glow .star.on svg { animation: illuminate .8s ease-out }
+@keyframes illuminate {
+  0% { transform:scale(.9) }
+  35% { transform:scale(1.45); filter:drop-shadow(0 0 13px #ffd077) }
+}
+main { display: grid; grid-template-columns: minmax(0,1fr) clamp(354px,29vw,452px);
+  height: calc(100vh - 76px); height: calc(100dvh - 76px); min-height: 590px }
+#stage {
+  overflow: hidden; position: relative; isolation:isolate;
+  background: radial-gradient(ellipse at 48% 43%,#22384a 0,#152635 43%,#0d1824 81%); touch-action: manipulation;
+}
+#stage[data-place="fog"] { background: radial-gradient(ellipse at 48% 43%,#353752 0,#22283f 43%,#101b2a 85%) }
+#stage[data-place="tide"] { background: radial-gradient(ellipse at 46% 52%,#204858 0,#183341 45%,#0d1b29 85%) }
+#world, #markers { position:absolute; inset:0; width:100%; height:100% }
+#world { display: block; cursor: crosshair; touch-action: manipulation }
+#markers { pointer-events: none }
+#location, #trip, #guide, #toast, #floatText { position: absolute; z-index: 1; pointer-events:none }
+#location { top: 25px; left: 30px; gap: 10px; font-size: 20px; font-weight: 650; letter-spacing: .05em }
+#location svg { color: var(--amber); width: 21px }
+#location small { color: var(--sub); font-size: 12px; font-weight: 500; padding-left: 10px; border-left: 1px solid #435663 }
+#trip { top: 30px; right: 30px; color: var(--sub); font-size: 13px; gap: 7px }
+#trip b { font: 650 16px var(--mono); color: var(--text) }
+#guide { color:var(--sub); bottom: 22px; left: 0; right:0; font-size:13px; gap: 7px; justify-content:center }
+#guide svg { color:var(--sub); width: 16px }
+#toast { bottom: 48px; left:50%; z-index:6; border: 1px solid #476075; background: #0b141ef5; color:var(--text); padding: 10px 19px;
+  font-size:14px; text-align:center; box-shadow:0 6px 22px #05090c66; border-radius:10px; transform:translate(-50%,8px);
+  opacity:0; width:max-content; max-width:92%; transition:opacity .18s,transform .18s }
+#toast.show { transform:translate(-50%,0); opacity:1 }
+#floatText { color:var(--mint); font-size:18px; font-weight:700; text-shadow: 0 2px 6px #10242b; opacity:0; white-space:nowrap;
+  z-index:4; background:#10242bec; border-radius:7px; padding:3px 8px }
+#floatText.pop { animation: pop 1s ease-out }
+@keyframes pop { 0%{transform:translate(-50%,0);opacity:0} 12%{opacity:1}
+  78%{opacity:1} 100%{transform:translate(-50%,-47px);opacity:0} }
+.anchor { position:absolute; transform:translate(-50%,-100%); padding:0 1px 4px; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; z-index:2 }
+.anchor::after { content:''; position:absolute; bottom:2px; left:calc(50% - 4px); border:4px solid transparent; border-top:6px solid var(--sign,#859bae) }
+/* Leave the drawn pill compact and give the button a larger hit target. */
+.mark { min-height:40px; min-width:40px; pointer-events:auto; justify-content:center }
+.mark > span { display:flex; align-items:center; white-space:nowrap; gap:6px; min-height:34px; padding:6px 11px; border:1px solid var(--sign,#50677b);
+  border-radius:8px; font-weight:600; font-size:14px; background:#0e1b28ee; box-shadow:0 4px 13px #040d1766;
+  color:var(--sign,#dce8f2); line-height:1.25; justify-content:center }
+.mark svg { width:16px; height:16px }
+.mark.next > span { --sign:var(--amber); background:var(--amber); color:#201c1a; box-shadow:0 2px 20px #ffc26e36 }
+.anchor:has(.next) { --sign:var(--amber); z-index:3 }
+.mark.gain { --sign:var(--mint) }
+.mark.danger { --sign:var(--red) }
+.mark.lock > span { color:#c0cbd8; border-style:dashed }
+.mark.done > span { color:#a2b9c8; font-weight:500; border-color:#415567 }
+.mark.secret { --sign:var(--lilac) }
+#app.swinging #world, #app.swinging .mark, #app.swinging #actions .button { cursor:progress }
+#app.swinging #actions { opacity:.76 }
+#app.busy #guide { color:var(--amber) }
+
+aside { background:#111e2a; border-left:1px solid var(--line); min-width:0; display:flex; flex-direction:column;
+  --pad:clamp(20px,2vw,34px); overflow:auto; scrollbar-width:thin; scrollbar-color:#415468 #111e2a }
+#inventory { margin:0 var(--pad); padding:24px 0 20px; border-bottom:1px solid var(--line); flex-shrink:0 }
+.stash { justify-content:space-between; gap:10px }
+.stash h3 { font-size:14px; white-space:nowrap; color:var(--sub); line-height:1 }
+.stash .item { color:#b1c2d0; font-size:14px; gap:5px; white-space:nowrap }
+.stash .item svg { margin-right:1px; width:19px; height:19px }
+.item b { color:#adbfcd; font:600 18px/1 var(--mono); margin-left:2px }
+.item.has, .item.has b { color:#fff }
+.mushroom svg { color:var(--lilac) }
+.shell svg { color:#8acffb }
+.shoot svg { color:var(--mint) }
+.pantryMini { font-size:13px; color:var(--sub); margin-top:10px; gap:8px }
+#panel { padding:clamp(18px,3vh,40px) var(--pad) 10px; display:flex; flex-direction:column; gap:16px; flex:1 0 auto }
+.eyebrow { gap:7px; font-size:13px; font-weight:600; letter-spacing:.055em; color:var(--amber); margin-bottom:6px }
+.eyebrow svg { width:17px; height:17px }
+#panel h1 { font-size:clamp(23px,1.83vw,30px); font-weight:700; line-height:1.35; letter-spacing:.016em; margin-bottom:7px }
+#panel p, dialog p { color:var(--sub); line-height:1.65; font-size:14px }
+#panel p strong { font-weight:600; color:#e6f0f6 }
+.stack { display:flex; flex-direction:column; gap:10px }
+.row { gap:9px; flex-wrap:wrap; line-height:1.4 }
+.row > .badge { margin-left:auto }
+.badge { border-radius:5px; padding:3px 7px; font-size:12px; gap:4px; color:var(--sub); background:#314050 }
+.badge svg { width:14px; height:14px }
+.badge.lit { color:var(--mint); background:#21433f }
+.badge.hot { color:var(--amber); background:#443729 }
+.badge.risk { color:var(--red); background:#492d30 }
+.card { width:100%; text-align:left; border:1px solid #334556; border-radius:12px; padding:15px 16px; display:block; background:#182736;
+  position:relative; font-size:16px }
+.card .row > svg { width:21px; height:21px }
+.card .sub { margin-top:6px; display:block; font-size:14px; color:var(--sub); line-height:1.55 }
+.card .sub b { color:var(--text) }
+.card.chosen { border-color:var(--amber); background:#2f302d; box-shadow:inset 0 0 0 1px #ffc26e24 }
+.card.chosen .sub { color:#d6d7d5 }
+.card.chosen .dot { border-color:var(--amber); background:var(--amber); box-shadow:inset 0 0 0 3px #2f302d }
+.dot { display:inline-flex; border-radius:50%; border:1.5px solid #718698; width:17px; height:17px }
+.card.dim { background:#152330; border-color:#2e4050; color:#bdcbd7 }
+.card.dim .sub { color:#9daebf }
+.meal-title .deposit { margin-bottom:7px }
+#panel .binding { color:#f2cd93 }
+.recipe .type { color:var(--sub); font-size:13px }
+.recipe .badge { color:#e6dbff; background:#36334b; font-variant-numeric:tabular-nums }
+.trade { display:grid; grid-template-columns:2.7em 1fr; align-items:baseline }
+.trade + .trade { margin-top:2px }
+.recipe .trade:last-child b { color:#edc18c }
+.recipe .lack { font-size:13px; color:var(--amber); margin-top:5px }
+.preview { font-variant-numeric:tabular-nums }
+.note { border-radius:9px; background:#192a39; padding:12px 14px; font-size:14px; line-height:1.6; color:#c3d4e1 }
+.note.good { background:#193635; color:#a4efdb }
+.note.warn { background:#352931; color:#ffc1b6 }
+.note.cash { background:#2f302d; color:#fbd095 }
+.note b { color:inherit }
+.note svg { width:17px; margin-right:5px }
+.route-note { font-size:14px; gap:7px; color:var(--sub); line-height:1.55; margin-top:1px }
+.route-note svg { width:17px; height:17px }
+.route-note.em { color:var(--mint) }
+.updates { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
+.orange { color:var(--amber) }
+.green { color:var(--mint) }
+.red { color:var(--red) }
+.lilac { color:var(--lilac) }
+#actions { padding:10px var(--pad) clamp(20px,3.6vh,38px); display:flex; flex-direction:column; gap:10px; flex-shrink:0; margin-top:auto }
+.button { min-height:50px; width:100%; padding:10px 13px; gap:9px; border-radius:10px; border:1px solid #405261;
+  justify-content:center; background:#1a2b3b; font-size:16px; font-weight:650; color:#e7f1f9 }
+.button svg { width:20px; height:20px }
+.button.main { color:#201e18; background:var(--amber); border-color:var(--amber); min-height:54px; font-size:17px }
+.button.light { background:transparent; color:#b9cbd9; font-weight:500; font-size:14px; min-height:48px }
+.button:disabled { color:#96a9b9; background:#283949; border-color:#283949; font-weight:500 }
+.sequence .landing { touch-action:none }
+.sequence .held { border-color:var(--amber); background:#39342f }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.two .button { min-height:60px; font-size:18px }
+.tally { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; color:var(--sub) }
+.tally b { color:var(--text) }
+.tally + .tally { padding-top:8px; border-top:1px solid var(--line) }
+.tally .red { color:var(--red) }
+#panel .desc { font-size:13px }
+dialog { width:min(430px,92vw); border:1px solid #415669; background:#162532; color:var(--text); border-radius:16px;
+  padding:26px; box-shadow:0 32px 120px #060a0e95; max-height:88dvh }
+dialog::backdrop { background:#050c16b8; backdrop-filter:blur(4px) }
+dialog h2 { font-size:22px; margin:0 0 11px }
+dialog p { margin:10px 0 }
+dialog strong { color:var(--text) }
+dialog .two, dialog > .button { margin-top:22px }
+dialog .two .button { min-height:48px; font-size:15px; padding:8px 5px; gap:5px }
+dialog .two:has([data-do=locate]) { grid-template-columns:.82fr 1.4fr }
+dialog .card { padding:11px 13px }
+@media (hover:hover) {
+  button.tool:hover, .star:hover { background:#21313f; color:#fff }
+  .button:not(:disabled):hover,button.card:not(:disabled):hover,.mark:hover > span { filter:brightness(1.13); border-color:#c0d5e3 }
+  .button.main:hover { border-color:#ffd494 }
+  .mark:hover > span { transform:translateY(-2px) }
+}
+@media (max-width:1090px) {
+  header { height:64px; padding:0 16px }
+  .brand { font-size:19px; gap:7px }
+  .brand span { font-size:26px }
+  .track { width:32px; margin:0 4px }
+  .counter { margin-left:8px; padding-left:11px }
+  .tools { gap:0 }
+  main { height:calc(100dvh - 64px); grid-template-columns:minmax(0,1fr) 336px }
+  aside { --pad:18px }
+  #location { left:20px; top:19px; font-size:18px }
+  #trip { right:20px; top:23px }
+  .mark > span { font-size:13px; padding:5px 9px }
+}
+@media (max-height:760px) {
+  header { height:62px }
+  main { height:calc(100dvh - 62px); min-height:548px }
+  #inventory { padding:18px 0 15px }
+  #panel { padding-top:18px; gap:12px }
+  #panel h1 { font-size:23px }
+  .card { padding:12px 13px }
+  #actions { padding-bottom:18px }
+}
+@media (max-width:850px) and (min-height:541px), (max-width:559px) {
+  header { height:auto; min-height:93px; grid-template-columns:1fr auto; padding:5px 14px 0 }
+  .brand { font-size:18px }
+  .brand span { font-size:24px }
+  .tool { height:38px; padding:0 10px }
+  .tool.reset { height:33px; padding:0 10px; font-size:13px }
+  #chart { grid-column:1/-1; grid-row:2; width:100%; height:46px; font-size:14px; justify-content:space-between }
+  .star { height:40px; padding:0 3px; gap:6px }
+  .star svg { width:18px; height:18px }
+  .star.here::after { bottom:-2px }
+  .track { flex:1; max-width:105px; min-width:10px; margin:0 6px }
+  .counter { font-size:14px; gap:4px; margin-left:7px; padding-left:8px }
+  main { display:flex; flex-direction:column; min-height:calc(100dvh - 93px); height:auto }
+  #stage { height:clamp(242px,min(74vw,39dvh),440px); flex-shrink:0 }
+  #location { font-size:16px; left:15px; top:10px; gap:6px }
+  #location small { font-size:11px; padding-left:7px }
+  #location svg { width:17px }
+  #trip { top:12px; right:15px; font-size:12px; gap:4px }
+  #trip b { font-size:14px }
+  #guide { bottom:6px; font-size:11px; gap:5px }
+  #toast { bottom:26px; font-size:13px; padding:7px 11px }
+  .mark > span { font-size:12px; min-height:29px; padding:5px 7px; gap:4px; border-radius:6px }
+  .mark svg { width:14px; height:14px }
+  aside { flex:1; --pad:clamp(14px,4vw,24px); overflow:visible; border-top:1px solid var(--line); border-left:0 }
+  #inventory { padding:12px 0; display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap }
+  .stash { flex:1; gap:9px }
+  .stash h3, .stash .item { font-size:13px }
+  .stash .item { gap:4px }
+  .item b { font-size:16px }
+  .pantryMini { margin:0; font-size:12px }
+  #panel { padding-top:13px; gap:10px; padding-bottom:6px }
+  #panel h1 { margin-bottom:4px; font-size:21px }
+  #panel p, .note, .route-note { font-size:13px; line-height:1.55 }
+  .eyebrow { font-size:12px; margin-bottom:3px }
+  .card { padding:10px 12px; font-size:15px; border-radius:9px }
+  .card .sub { font-size:13px; margin-top:4px }
+  .stack { gap:8px }
+  .note { padding:9px 11px }
+  #actions { padding-top:8px; padding-bottom:max(14px,env(safe-area-inset-bottom)); gap:8px }
+  .button, .button.main { min-height:48px; font-size:16px; padding:9px 11px }
+  .two .button { min-height:54px; font-size:17px }
+  #actions.pair { display:grid; grid-template-columns:1.1fr 1fr }
+  #actions.pair .button { font-size:14px; gap:6px }
+}
+@media (max-height:540px) and (min-width:560px) {
+  header { height:48px; padding:0 10px }
+  .brand { font-size:16px }
+  .brand span { font-size:20px }
+  #chart { font-size:13px }
+  .star { height:36px; gap:4px; padding:0 4px }
+  .star.here::after { bottom:-3px }
+  .star svg { width:16px; height:16px }
+  .counter { font-size:13px }
+  .track { width:22px }
+  .tool { padding:0 8px; height:34px }
+  .tool.reset span { display:none }
+  main { height:calc(100dvh - 48px); min-height:272px; grid-template-columns:1fr clamp(283px,35vw,340px) }
+  #location { top:8px; left:12px; font-size:14px }
+  #trip { top:9px; right:12px; font-size:12px }
+  #guide { bottom:5px; font-size:11px }
+  #toast { bottom:22px; font-size:12px; padding:6px 10px }
+  .mark > span { font-size:12px; min-height:28px; padding:4px 7px; gap:4px }
+  aside { --pad:12px }
+  #inventory { padding:8px 0 }
+  .stash { gap:5px }
+  .stash h3, .stash .item { font-size:12px }
+  .stash .item { gap:3px }
+  .item b { font-size:15px }
+  .pantryMini { margin-top:3px; font-size:12px }
+  #panel { padding:9px var(--pad) 3px; gap:7px }
+  #panel .eyebrow { font-size:11px; margin-bottom:1px }
+  #panel h1 { font-size:18px; margin-bottom:3px }
+  #panel p,.route-note,.note,#panel .desc,.card .sub,.tally { font-size:12px; line-height:1.45 }
+  .stack { gap:8px }
+  .card,.note { padding:7px 9px; font-size:13px; border-radius:8px }
+  .card .sub { margin-top:3px }
+  .badge { padding:2px 5px; font-size:11px }
+  .button, .button.main, .button.light, .two .button { min-height:48px; font-size:14px; padding:6px 8px }
+  #actions { gap:8px; padding-top:6px; padding-bottom:9px }
+  #actions.pair { display:grid; grid-template-columns:1fr 1fr }
+  #actions.pair .button { font-size:12px; gap:3px }
+  #actions.pair .button svg { width:15px }
+}
+@media (max-width:370px) {
+  .brand { font-size:16px }
+  .star { font-size:12px; gap:4px }
+  .mark > span { padding:4px 5px; font-size:11px }
+  .mark svg { width:12px }
+  .tool { padding:0 8px }
+  #actions.pair .button { font-size:13px; gap:4px }
+}
+/* Keep the main inputs reachable even on a short display or at larger text sizes. */
+aside { min-height:0; overflow:hidden }
+#panel { min-height:0; flex:1 1 auto; overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color:#516879 #111e2a; overscroll-behavior:contain }
+#panel > * { flex-shrink:0 }
+#panel p, .card .sub { text-wrap:pretty }
+.anchor[data-spot="tideSeat"], .anchor[data-spot="left"], .anchor[data-spot="right"] {
+  transform:translateX(-50%); padding:4px 1px 0 }
+.anchor[data-spot="tideSeat"]::after, .anchor[data-spot="left"]::after, .anchor[data-spot="right"]::after {
+  bottom:auto; top:-1px; transform:rotate(180deg) }
+@media (max-height:665px) and (min-width:851px) {
+  main { min-height:300px }
+  #inventory { padding:13px 0 }
+  #panel { gap:10px; padding-top:12px; padding-bottom:7px }
+  .card { padding:10px 12px }
+  .card .sub { margin-top:4px }
+  #actions { padding-bottom:12px }
+}
+@media (max-height:800px), (max-width:850px) {
+  .totals { flex-direction:row; justify-content:space-between; border-top:1px solid var(--line); padding-top:9px }
+  .totals .tally { flex-direction:column; gap:3px; flex:1 }
+  .totals .tally + .tally { border:0; padding-top:0; border-left:1px solid var(--line) }
+}
+@media (max-width:850px) and (min-height:541px), (max-width:559px) {
+  main { height:calc(100dvh - 93px); min-height:458px }
+  #app[data-page="kitchen"] #stage, #app[data-page="complete"] #stage {
+    height:clamp(190px,min(68vw,34dvh),420px) }
+  #panel { padding-bottom:8px }
+  .card .sub { line-height:1.45 }
+  .anchor[data-spot="left"] .mark > span, .anchor[data-spot="right"] .mark > span { background:#0e1b28 }
+}
+@media (max-width:660px) and (max-height:770px) and (min-height:541px), (max-width:559px) and (max-height:540px) {
+  header { padding:1px 12px 0; min-height:79px }
+  #chart { height:39px }
+  main { height:calc(100dvh - 79px); min-height:450px }
+  #stage { height:clamp(190px,min(65vw,35dvh),277px) }
+  #app[data-page="kitchen"] #stage, #app[data-page="complete"] #stage { height:clamp(176px,min(61vw,31dvh),257px) }
+  #location { top:7px; left:12px; font-size:14px }
+  #trip { top:7px; right:12px; font-size:12px }
+  #guide { font-size:11px; bottom:3px }
+  #inventory { padding:9px 0; gap:5px }
+  .pantryMini { font-size:11px }
+  #panel { gap:8px; padding-top:10px; padding-bottom:4px }
+  #panel .eyebrow { font-size:11px; margin-bottom:1px }
+  #panel h1 { font-size:19px; margin-bottom:3px }
+  .card { padding:8px 10px }
+  .card .sub { font-size:13px; margin-top:3px }
+  #actions { padding-top:7px; padding-bottom:max(9px,env(safe-area-inset-bottom)); gap:8px }
+  .two .button, .button, .button.main { min-height:48px; padding:7px 8px }
+  .note { padding:8px 10px }
+  .tally + .tally { padding-top:6px }
+  .totals .tally + .tally { padding-top:0 }
+}
+@media (max-height:540px) and (min-width:661px), (max-width:660px) and (max-height:659px) {
+  #panel h1 { font-size:17px }
+  #panel p, #panel .sub, .route-note, .note, .tally { font-size:12px; line-height:1.38 }
+  #panel .card { padding:6px 9px; font-size:14px }
+  #panel .card .sub { margin-top:3px }
+  #panel .card .row { gap:6px }
+  .badge { padding:2px 5px; font-size:11px }
+  .note { padding:6px 9px }
+  #panel { padding-top:6px; gap:6px }
+  #panel .stack { gap:8px }
+  .totals { padding-top:5px }
+  .totals .tally { flex-direction:row; justify-content:center; flex-wrap:wrap }
+}
+@media (max-width:850px), (max-height:665px) {
+  #toast { bottom:4px; padding:5px 10px; background:#0d1824; line-height:1.45; font-size:13px }
+  #stage[data-place=home] #toast { left:6px; transform:none; max-width:45% }
+  #app[data-page=battle] #toast { bottom:2px; font-size:12px; padding:2px 7px; line-height:1.36 }
+  #stage[data-place=home] #guide { left:12px; right:auto }
+  #stage:has(#toast.show) #guide { opacity:0 }
+  #floatText { font-size:13px }
+}
+@media (max-width:660px) {
+  #stage[data-place="home"] #guide { gap:2px }
+  #stage[data-place="home"] #guide svg { height:14px; width:14px }
+}
+@media (max-width:660px) and (max-height:770px) {
+  #location small { display:none }
+  #panel .note { padding-top:5px; padding-bottom:5px }
+  #panel .tally + .tally { padding-top:3px }
+}
+@media (max-width:660px) and (max-height:659px) {
+  #inventory { padding:6px 0 }
+  #toast { font-size:12px; padding:2px 7px }
+  #panel .card { padding-top:5px; padding-bottom:5px }
+  .tally { gap:4px }
+}
+@media (max-width:660px), (max-height:600px) {
+  dialog { padding:15px; width:min(430px,95vw); max-height:94dvh; scrollbar-width:thin }
+  dialog h2 { font-size:18px; margin-bottom:7px }
+  dialog p, dialog .card .sub { font-size:13px; line-height:1.48; margin:5px 0 }
+  dialog .card { padding:7px 10px; font-size:14px }
+  dialog .two, dialog > .button { margin-top:12px; gap:8px }
+  dialog .two .button { font-size:13px }
+}
+@media (min-width:560px) and (max-height:540px) {
+  dialog:has(.recipe + .recipe) { width:min(760px,96vw) }
+  dialog .stack:has(.recipe + .recipe) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  dialog .recipe .row { gap:5px }
+  dialog .recipe .sub { font-size:12px }
+  dialog:has(.recipe) .two { margin:12px auto 0; max-width:360px }
+  dialog:has(.recipe) p { font-size:13px }
+}
+@media (max-width:850px), (max-height:700px) {
+  .meal-title .deposit { float:right; margin:1px 0 0 3px }
+  .meal-title .binding { clear:both }
+  .recipe .type { font-size:12px }
+  .trade + .trade { margin-top:0 }
+  .recipe .dot { width:14px; height:14px }
+  .recipe .badge { padding:1px 6px }
+}
+@media (max-height:540px) and (min-width:661px), (max-width:660px) and (max-height:710px) {
+  #panel .recipe .sub { font-size:12px; line-height:1.35; margin-top:2px }
+  #panel .recipe { padding:5px 8px }
+  #panel .recipe .row { line-height:1.3; gap:6px }
+  .meal-title .deposit .route-note { font-size:11px; gap:3px }
+  .meal-title .deposit svg { width:14px }
+  #panel .preview .cash { padding:4px 8px; line-height:1.3 }
+  #panel .preview .route-note { margin:0 }
+}
+@media (max-width:850px), (max-height:540px) {
+  #app[data-page=battle] #panel .stack { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  #app[data-page=battle] .tally + .tally { border-top:0; padding:0 }
+  #app[data-page=kitchen] #panel { padding-bottom:3px }
+}
+@media (min-width:851px) and (max-height:665px) {
+  #app[data-page=kitchen] #panel { gap:8px }
+}
+/* Both routes and their stock preview stay on screen on short devices. */
+@media (max-height:411px) and (min-width:661px), (max-height:619px) and (max-width:660px) {
+  #app[data-page=kitchen] #panel { padding-top:3px; padding-bottom:2px; gap:4px }
+  #panel .meal-title h1 { line-height:1.25; margin-bottom:1px; font-size:16px }
+  #panel .recipe { padding:3px 7px }
+  #panel .recipe .sub { line-height:1.26; margin-top:1px }
+  #panel .preview .cash { padding:2px 6px }
+  #inventory { padding:5px 0 }
+  #actions { padding-top:5px; padding-bottom:max(6px,env(safe-area-inset-bottom)) }
+}
+@media (max-width:660px) and (max-height:710px) and (min-height:541px) {
+  #app[data-page=port] #stage { height:clamp(178px,min(62vw,32dvh),250px) }
+}
+@media (max-height:619px) and (max-width:660px) and (min-height:541px) {
+  #stage { height:clamp(174px,31dvh,195px) }
+  #app[data-page=kitchen] #stage { height:clamp(162px,29dvh,176px) }
+  #panel { gap:5px; padding-top:5px; padding-bottom:3px }
+}
+@media (min-width:560px) and (max-height:374px) {
+  /* A short landscape phone has room for the inventory under the map. */
+  main { background:#111e2a; position:relative; --sidebar:clamp(283px,35vw,340px) }
+  aside { --pad:10px }
+  #stage { margin-bottom:34px }
+  #stage:not([data-place=home]) { margin-bottom:54px }
+  #inventory { position:absolute; left:0; bottom:0; width:calc(100% - var(--sidebar) - 20px); border:0 }
+  #location small { display:none }
+  #guide { bottom:3px }
+  .mark > span { font-size:11px; padding:4px 5px }
+  .mark svg { width:12px }
+}
+@media (min-width:560px) and (max-height:342px) {
+  header { height:42px }
+  main { height:calc(100dvh - 42px) }
+  #app[data-page=kitchen] #panel { gap:3px; padding-block:2px }
+  #panel .recipe { padding-block:2px }
+  #panel .preview .cash { padding-block:1px }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before,*::after { transition:none!important; animation-duration:1ms!important } }
+
+</style>
+  <style>
+/* Late shift. Maintain one scrollable decision area on compact displays. */
+:root{--amber:#ffca7b;--mint:#81e5cc;--sub:#b6c8d6}
+#app[data-save=off] .log{color:#ff9891}
+#app[data-save=off] .log span{font-size:0}
+#app[data-save=off] .log span::before{content:"未存档";font-size:12px}
+#stage[data-place=home]{background:radial-gradient(ellipse at 21% 24%,#334266 0%,transparent 47%),radial-gradient(ellipse at 73% 73%,#264457 0%,#111f36 54%,#0c1627 88%)}
+#stage[data-place=sun]{background:radial-gradient(ellipse at 52% 35%,#75484d,#462f48 45%,#1b1930 85%)}
+#chart .track{width:clamp(24px,3vw,54px);margin:0 5px}
+#chart .star{gap:5px}
+#chart .counter{padding-left:10px;margin-left:7px}
+.tools .tool{padding:0 8px}
+.tools .reset{margin-left:0}
+.mark>span,.card,.button{border-radius:10px}
+aside{background:linear-gradient(#132335 0,#101c2a 60%);--pad:clamp(18px,1.7vw,32px)}
+#inventory:empty,#tabs:empty,#ledger:empty{display:none}
+#inventory{padding:12px 0 15px}
+.stash{gap:6px}
+.stash .item{gap:4px}
+.item.orange,.item.orange b{color:var(--amber)}
+.item.orange:not(.has){color:var(--sub)}
+.progress,#tabs,.progress button,.progress b,#tabs button,.dispatch,.dispatch button,.subtle{display:flex;align-items:center}
+.progress{margin:0 var(--pad);padding-top:16px;justify-content:space-between;gap:6px;color:var(--sub);font-size:13px;white-space:nowrap}
+.progress b{font-size:14px;gap:5px;color:var(--amber)}
+.progress b span{font:700 19px var(--mono)}
+.progress button{gap:5px;min-height:36px;color:var(--mint);font-weight:600}
+.progress button svg{width:14px}
+#tabs{margin:0 var(--pad);border-bottom:1px solid #374b5b;justify-content:space-between}
+#tabs button{font-size:14px;justify-content:center;min-height:45px;gap:6px;position:relative;color:var(--sub)}
+#tabs .active{font-weight:700;color:var(--amber)}
+#tabs .active:after{content:"";position:absolute;height:3px;bottom:-1px;width:100%;background:var(--amber);border-radius:3px}
+#panel{gap:14px;padding-top:clamp(12px,2.6vh,28px)}
+#panel .card{padding:13px 14px}
+#panel .subtle{color:#a7bdd0;font-size:13px;min-height:38px;gap:7px}
+#panel .card .sub{margin-top:5px}
+#panel h1{font-size:clamp(21px,1.72vw,27px)}
+.dish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dish{display:block;padding:10px 11px;text-align:left;border:1px solid #3e5466;border-radius:10px;background:#1c3043}
+.dish span{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.dish b{color:var(--amber);font:700 17px var(--mono)}
+.dish small{font-size:12px;display:block;color:#c2d4e3;margin-top:3px;white-space:nowrap}
+.dish.lack{background:#101b29;border-style:dashed;color:#9cb1c4}
+.dish.lack small{color:#beaaab}
+.dish.lack b{color:#a2aab4}
+.dish.picked,.dispatch [aria-pressed=true]{border-color:var(--amber);background:#3b332b;color:var(--amber)}
+.dispatch{justify-content:space-between;gap:6px;font-size:13px;color:var(--sub)}
+.dispatch button{min-height:40px;justify-content:center;gap:6px;flex:1;border-radius:8px;border:1px solid #35495d}
+.market-summary{padding:10px 0 0;border-top:1px solid #32465a}
+.market-summary .standing{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:6px 4px;min-height:37px;margin-top:8px;background:#183e42;color:#99f1d7;border:1px solid #37766d;border-radius:9px;font-size:13px;font-weight:600}
+.market-summary .standing:hover{background:#225555}
+.market-summary .standing svg{width:16px;height:16px}
+#panel .market-summary p{font-size:13px;margin-top:5px}
+#actions.pair{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
+#actions.pair .button{font-size:14px;gap:5px;min-height:50px;padding:7px}
+#actions.pair .button svg{width:17px;height:17px}
+#actions .button.light{border-color:#42576a;color:#e1ebf3}
+#app[data-page=market] #actions.pair{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+#app[data-page=market] #actions .main svg{display:none}
+#app[data-page=market] #panel h1{font-size:21px}
+#app[data-page=market] #panel{gap:12px}
+#app[data-page=complete] #panel{justify-content:center}
+#app[data-page=complete] #stage{background:radial-gradient(ellipse at 30% 35%,#523857,#182b48 52%,#101c2d)}
+#app[data-page=complete] #world{cursor:default}
+#app[data-page=complete] #guide{width:100%;left:0}
+#app[data-page=complete] #guide svg{display:none}
+.anchor[data-spot=sunSeat]{transform:translateX(-50%);padding:4px 1px 0}
+.anchor[data-spot=sunSeat]::after{bottom:auto;top:-1px;transform:rotate(180deg)}
+dialog h3{font-size:15px;margin:16px 0 6px}
+dialog .tally b{text-align:right}
+dialog .tally{flex-wrap:wrap}
+dialog .tally span{flex-shrink:0}
+dialog>button.button{margin-top:16px}
+dialog .stack{margin-top:12px}
+@media(hover:hover){
+  .dish:hover,.dispatch button:hover,#tabs button:hover,.subtle:hover{color:#fff;border-color:#d3e7ff}
+}
+@media(max-width:1120px){
+  .tools{gap:0}
+  .tools .tool{font-size:14px;padding:0 6px;gap:4px}
+  .brand{font-size:18px}
+  #chart .track{width:18px;margin:0 4px}
+  #chart .star{padding:0 4px}
+  #chart{font-size:14px}
+  #chart .star svg{width:18px}
+  aside{--pad:16px}
+}
+@media(max-width:920px){
+  header .tools .tool.reset span{display:none}
+}
+@media(max-width:850px) and (min-height:541px),(max-width:559px){
+  #chart .track{width:auto;margin:0 5px;min-width:6px}
+  header .tools .tool.reset span{display:inline}
+  .tools .tool{height:38px}
+  #chart .star{padding:0 2px}
+  #app[data-page=market] #stage,#app[data-page=feast] #stage{height:clamp(190px,min(61vw,29dvh),345px)}
+  #app[data-page=complete] #panel{justify-content:flex-start}
+  #app[data-page=port] #stage{height:clamp(205px,min(72vw,34dvh),385px)}
+  #stage #toast.show{bottom:3px;left:50%;max-width:94%;transform:translateX(-50%);font-size:12px;padding:5px 10px}
+}
+@media(max-height:825px),(max-width:850px){
+  #actions{padding-top:7px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #panel,#app[data-page=market] #panel{padding-top:12px;gap:10px}
+  .progress{padding-top:5px}
+  #inventory{padding:5px 0 10px}
+  #panel .card{padding:9px 11px}
+  #panel .card .sub{margin-top:4px}
+  .dish{padding:7px 9px}
+  #tabs button{font-size:13px;min-height:40px}
+  #panel h1,#app[data-page=market] #panel h1{font-size:20px}
+  #panel .eyebrow{font-size:12px}
+  #panel p,#panel .route-note{font-size:13px}
+  .market-summary{padding-top:7px}
+  #panel .subtle{min-height:32px}
+  .pantryMini{margin-top:2px}
+}
+@media(max-width:660px),(max-height:705px){
+  #panel,#app[data-page=market] #panel{padding-block:8px 3px;gap:8px}
+  #panel h1,#app[data-page=market] #panel h1{font-size:18px;margin-bottom:2px}
+  .progress{font-size:12px;gap:4px}
+  .progress b{font-size:13px}
+  .progress b span{font-size:16px}
+  #inventory{padding:3px 0 8px}
+  #panel .card{padding:8px 10px}
+  #panel .card .sub{margin-top:3px}
+  .dish-grid{gap:6px}
+  .dish{padding:5px 8px}
+  .dish span{font-size:14px}
+  .dish small{margin-top:1px;font-size:11.5px}
+  #actions.pair .button{font-size:13px;min-height:46px;padding:6px}
+  #actions{padding-block:6px max(9px,env(safe-area-inset-bottom))}
+  #app[data-page=market] .market-summary p{font-size:12px;margin-top:3px}
+  #app[data-page=market] #panel .eyebrow{display:none}
+  #tabs button{min-height:37px;font-size:13px}
+  .dispatch button{min-height:36px}
+  #panel .subtle{font-size:12px}
+  #panel .route-note{font-size:12px}
+}
+@media(max-width:380px),(max-height:540px){
+  #chart .star{font-size:12px;gap:3px}
+  #chart .star svg{width:15px}
+  #chart .track{width:10px;margin:0 3px}
+  #chart .counter{font-size:13px;padding-left:5px;margin-left:4px}
+  header .tools .tool.reset span,.tools .log span{display:none}
+  aside{--pad:11px}
+  .tools .tool{padding:0 7px}
+  .stash .item{font-size:12px;gap:2px}
+  .stash .item svg{width:16px}
+  .dish span{font-size:13px}
+  .dish small{font-size:10.5px}
+  #actions.pair .button{font-size:12px;gap:3px}
+  #actions.pair .button svg{display:none}
+  #panel h1,#app[data-page=market] #panel h1{font-size:17px}
+  .progress{padding:0}
+  #panel .card.recipe{padding:4px 7px}
+  #panel .recipe .sub{font-size:12px}
+  #tabs button{min-height:35px}
+  #inventory{padding:0 0 5px}
+  #actions.pair{gap:5px}
+  #actions{padding-block:4px 7px}
+}
+@media(min-width:560px) and (max-height:540px){
+  .brand{font-size:14px;gap:3px}
+  #chart .star{padding:0 1px}
+  #chart .track{width:7px}
+  .tools .tool{padding:0 5px}
+  #ledger:has(+ #inventory .pantryMini){display:none}
+}
+@media(max-height:374px) and (min-width:560px){
+  #actions.pair .button{min-height:38px}
+  .progress button,#tabs button{min-height:30px}
+}
+
+.voice{margin-top:10px;border-top:1px solid var(--line);padding-top:18px;color:#d1d8e5;line-height:1.8;font-size:14px}
+.voice b{display:block;color:var(--amber);margin-bottom:4px}
+@media(max-height:915px),(max-width:850px){[data-page=market] .voice{display:none}}
+@media(max-height:700px),(max-width:850px){.voice{display:none}}
+@media(max-width:660px){
+ #app[data-page=market] #stage{height:clamp(172px,min(55vw,25dvh),229px)}
+ #app[data-page=market] #panel{padding-top:6px;gap:6px}
+ #app[data-page=market] #panel>.subtle{min-height:28px}
+ #app[data-page=market] #panel .market-summary{padding-top:5px}
+ #app[data-page=market] #inventory{padding-block:1px 6px}
+ #app[data-page=market] #ledger .progress{padding-top:0}
+}
+
+#app[data-page=market] #guide{left:0;width:100%;font-size:13px}
+#app[data-page=market] #guide svg{display:none}
+@media(max-width:850px),(max-height:540px){#app[data-page=market] #guide{display:none}}
+
+@media(max-width:850px) and (min-height:800px){
+[data-page=port] .voice{display:block;font-size:13px;line-height:1.5;padding-top:11px}
+}
+@media(min-width:851px){
+ #panel h1 {font-size:clamp(22px,1.78vw,29px)}
+ #panel{padding-top:clamp(12px,2.5vh,33px)}
+}
+
+</style>
+<style>#fogModal{margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;background:#0d1626;overflow:hidden}#fogModal iframe{width:100%;height:100%;display:block;border:0}#panel .diceChoice{color:#76f2d3;border:1px solid #42827f;background:#173336;font-weight:bold;min-height:44px}#panel .diceChoice:hover{background:#28484b}</style></head>
+<body><textarea hidden id="fogSource">&lt;!doctype html>
+&lt;html lang="zh-CN">
+&lt;head>
+&lt;meta charset="utf-8">
+&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+&lt;meta name="theme-color" content="#101929">
+&lt;title>双骰试航 · 星港食堂&lt;/title>
+&lt;style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1626;--panel:#121f32;--text:#f2f6ff;--sub:#acbdd5;--edge:#31445e;--mint:#75efd5;--gold:#ffd078;--hot:#ff9986}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+button{appearance:none;border:none;font:inherit;font-weight:650;color:inherit;background:transparent;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border-radius:12px;padding:0 12px;touch-action:manipulation;transition:background .15s,transform .15s,border-color .15s}
+button:enabled:hover{background:#ffffff10}
+button:enabled:active{transform:scale(.975)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{cursor:default;color:#8498b0}
+[hidden]{display:none!important}
+.ico{width:1.35em;height:1.35em;flex-shrink:0;vertical-align:middle}
+i{display:inline-flex}
+.sr{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+header,nav,.brand,.hud,.hud>div,.tag,.summary,.diceRow,.snack,.notice,.row,.haul,.armor>div{display:flex;align-items:center}
+header{height:72px;padding:0 max(3vw,env(safe-area-inset-left));background:#0c1624;border-bottom:1px solid #28384f;gap:22px}
+.brand{gap:13px;font-weight:800;font-size:22px;letter-spacing:1.5px}
+.brand .ico{color:var(--gold);width:33px;height:33px}
+.mode{padding-left:22px;border-left:1px solid #40526b;color:#b2c5e0;font-weight:600;letter-spacing:1px}
+nav{margin-left:auto;gap:8px;color:#c5d6ea}
+nav button{padding:0 10px;font-weight:500}
+nav button:last-child{border:1px solid var(--edge)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(374px,30vw,490px);min-height:calc(100vh - 72px);min-height:calc(100dvh - 72px)}
+#stage{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 48% 59%,#3c39604f 5%,transparent 67%),radial-gradient(ellipse at 5% 0,#263459,transparent 64%),linear-gradient(135deg,#111c33,#1a2946 54%,#142038)}
+.sky{position:absolute;inset:0;z-index:-1}
+.sky svg{width:100%;height:100%}
+.hud{position:absolute;justify-content:space-between;top:24px;left:28px;right:28px;font-weight:700;font-size:19px;z-index:1}
+.hud>div{gap:9px}.hud .ico{color:var(--gold)}
+#place{font-size:14px;font-weight:500;color:#bfcee0;padding-left:12px;border-left:1px solid #6a7f9b}
+#cargo{padding:6px 15px;font-size:15px;border-radius:22px;background:#121d33d6;border:1px solid #61729382}
+#cargo .ico{color:#e3bbff}
+#cargo b{font-variant-numeric:tabular-nums}
+#art{position:relative;width:min(97%,calc((100dvh - 176px) * 1.575));min-width:66%;max-width:1380px;aspect-ratio:860/546;margin:64px 0 46px}
+#art>svg{display:block;width:100%;height:100%;overflow:visible}
+#hint{display:flex;align-items:center;gap:9px;justify-content:center;position:absolute;bottom:24px;color:#d4e1ef;font-weight:500;font-size:15px}
+#hint svg{color:var(--gold)}
+[data-scene=map] [data-tile=rush],[data-scene=map] [data-tile=safe],[data-scene=duel] [data-tile],[data-scene=inner] [data-tile=pick]{cursor:pointer}
+[data-scene=map] :is([data-tile=rush],[data-tile=safe]):hover,[data-scene=duel] [data-tile]:hover,[data-scene=inner] [data-tile=pick]:hover{filter:brightness(1.23)}
+aside{border-left:1px solid #33415a;background:linear-gradient(155deg,#18283e 0,#111e31 54%,#101c2e);display:flex;align-items:center}
+#panel{width:100%;padding:clamp(20px,2vw,38px);display:flex;flex-direction:column;gap:clamp(13px,2vh,22px);min-height:min(730px,calc(100dvh - 72px))}
+.tag{font-weight:650;justify-content:space-between;color:var(--gold);font-size:14px;min-height:25px}
+.textBtn{font-size:14px;color:var(--sub);font-weight:500;min-height:38px;margin:-6px -4px -6px 0;padding:0 6px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2vw,33px);line-height:1.4;letter-spacing:.3px;margin:7px 0 0}
+p{color:var(--sub);line-height:1.75;margin-top:10px}
+.diceRow{justify-content:space-between;gap:4px}
+.dieBtn{padding:0;flex:1;justify-content:flex-start;gap:12px;min-height:75px;text-align:left}
+.dieBtn>div{font-size:14px;color:var(--sub);font-weight:500}
+.dieBtn b{display:block;font-size:19px;font-weight:750;color:var(--ink);white-space:nowrap}
+.move{--ink:var(--mint)}.power{--ink:var(--gold);justify-content:flex-end}
+.cube{width:clamp(58px,4.6vw,76px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;gap:4px;border-radius:22%;background:linear-gradient(135deg,#fff1ae,#ffc059);box-shadow:inset 0 2px 0 #fff7,0 5px #bb7135,0 10px 17px #0003;transform:rotate(6deg)}
+.cube.sea{background:linear-gradient(135deg,#c5ffed,#54e0c9);box-shadow:inset 0 2px #ffffffe0,0 5px #2e9e98,0 10px 17px #0003;transform:rotate(-6deg)}
+.dot{background:#19263b;border-radius:50%;box-shadow:inset 1px 2px 2px #0007}
+.swap{min-width:56px;min-height:60px;flex-direction:column;color:#cbdaed;gap:1px;border:1px solid #40536c;background:#23334b;padding:0 8px}
+small{font-size:12px;font-weight:500}
+.snack{background:#0d1829;border:1px solid #304059;padding:9px;gap:6px;border-radius:13px;font-size:14px}
+.snack .ico{color:var(--gold);margin:0 2px}
+.snack div{margin-right:auto;white-space:nowrap}
+.snack small{display:block;color:var(--sub)}
+.adjust{font-size:13px;padding:0 8px;min-height:40px;background:#22344d;border-radius:8px}
+.routes,.foot,.recap{display:grid;gap:10px}
+.path{justify-content:flex-start;text-align:left;min-height:76px;width:100%;border:1.5px solid #40516a;padding:10px 14px;gap:12px;background:#18283d}
+.path .ico{width:25px;height:25px;color:var(--ink)}
+.path span{display:block;color:#c0d1e5;font-size:13px;font-weight:450;margin-top:3px}
+.path b{font-size:17px;letter-spacing:.3px}
+.path small{margin-left:10px;color:var(--ink);font-weight:650;font-size:14px}
+.rush{--ink:var(--gold);--tint:#3a3430}.safe{--ink:var(--mint);--tint:#153739}
+.path.on{background:var(--tint);border-color:var(--ink);box-shadow:inset 0 0 0 .4px var(--ink)}
+.path em{flex-shrink:0;margin-left:auto;display:grid;place-content:center;width:20px;height:20px;border:1px solid #6e829b;border-radius:50%;font-style:normal;font-weight:900;color:#162338}
+.path.on em{background:var(--ink);border-color:transparent}
+.path:disabled .ico,.path:disabled small{color:#96a6b9}
+.summary,.notice{font-size:14px;gap:6px;color:#cbdbed}
+.summary .ico,.summary b{color:var(--gold)}
+.foot{margin-top:auto;gap:8px}
+.main,.burst,.dodge{min-height:54px;width:100%;font-size:17px}
+.main{background:linear-gradient(115deg,#ffe59c,#ffc167);box-shadow:0 4px #965d32;color:#272233;font-weight:800}
+.main:enabled:hover{background:#ffe199}
+.quiet{color:#c4d4e9;font-size:14px;font-weight:550}
+.burst{color:var(--gold);border:1px solid var(--gold);background:#403633}
+.burst:disabled{border-color:#304158;background:#121f32}
+.dodge{background:#203651;border:1px solid #526c8e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.armor,.haul,.recap{border-radius:14px;background:#0e1a2e;border:1px solid #30445e;padding:18px}
+.armor>div,.haul{gap:9px;color:var(--hot);font-size:17px}
+.bars{margin-top:14px}
+.bars i{background:var(--hot);flex:1;height:9px;border-radius:4px}
+.bars .spent{background:#2b3949}
+.haul{color:#ebd4ff}.haul strong,.armor b{margin-left:auto;color:white}
+.row{justify-content:space-between;color:var(--sub)}.row b{color:var(--text)}
+dialog{background:#17263c;padding:24px;border:1px solid #455f78;border-radius:20px;color:white;width:min(430px,94%);max-height:92dvh}
+dialog p{font-size:14px}dialog p b{color:var(--gold)}dialog>button,dialog>.two{margin-top:18px}
+dialog::backdrop{background:#060d1ada;backdrop-filter:blur(4px)}
+.flow{animation:flow 1.4s linear infinite}.float{animation:float 3s ease-in-out infinite}.threat{animation:warn 1.3s ease-in-out infinite}
+.busy button,.busy #art{cursor:progress}
+.flash{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:50px;color:var(--gold);text-shadow:0 3px 12px #151830;animation:pop .4s ease-out both}
+.fail{color:var(--hot)}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes warn{50%{opacity:.78}}
+@keyframes pop{from{opacity:.1;translate:0 20px}to{translate:0 -25px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:735px) and (min-width:761px){
+ header{height:54px} main{min-height:calc(100dvh - 54px)}
+ #panel{min-height:min(615px,calc(100dvh - 54px));padding:15px 20px;gap:10px}
+ .path{min-height:66px;padding:8px 12px}.dieBtn{min-height:63px}
+ .snack{padding:6px 8px}.main,.burst,.dodge{min-height:46px}
+ h1{font-size:23px;margin-top:3px}.routes{gap:8px}.foot{gap:5px}
+}
+@media(orientation:landscape) and (max-height:565px) and (min-width:641px){
+ [data-scene=end] .foot{grid-template-columns:1fr 1fr}
+ [data-scene=end] .foot .main:only-child{grid-column:1/-1}
+ [data-scene=end] .recap{padding:6px 10px}
+}
+@media(max-width:760px) and (max-height:760px) and (orientation:portrait){
+ [data-scene=end] .foot{grid-template-columns:1fr 1fr}
+ [data-scene=end] .foot .main:only-child{grid-column:1/-1}
+ [data-scene=end] .foot button{padding:0 4px;font-size:14px}
+ [data-scene=end] .recap{gap:4px;padding:7px 11px}
+}
+@media(max-height:605px) and (orientation:portrait){
+ [data-scene=end] .recap{font-size:13px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:640px){
+ header{height:49px;gap:12px;padding:0 14px}
+ .brand{font-size:16px;gap:8px}.brand .ico{width:24px;height:24px}
+ .mode{font-size:13px;padding-left:10px}
+ nav{gap:0}nav button{min-width:38px;padding:0 8px;font-size:14px}nav span{display:none}
+ main{display:flex;flex-direction:column;min-height:calc(100dvh - 49px)}
+ #stage{height:clamp(259px,calc(100dvh - 526px),530px);min-height:61vw;flex-shrink:0}
+ .hud{top:9px;left:14px;right:14px;font-size:15px}.hud>div{gap:5px}#place{font-size:12px;padding-left:7px}
+ #cargo{padding:3px 9px;font-size:13px}
+ #art{margin:36px 0 18px;width:min(98%,calc((100dvh - 555px)*1.575));min-width:91%;max-width:700px}
+ #hint{font-size:12px;bottom:4px;gap:3px}
+ #art text{font-size:23px;letter-spacing:-.5px}
+ aside{flex:auto;border:0;border-top:1px solid #394f69;align-items:stretch}
+ #panel{max-width:560px;min-height:0;padding:12px 16px max(8px,env(safe-area-inset-bottom));gap:10px;margin:0 auto}
+ .tag{font-size:12px;min-height:18px}.textBtn{min-height:32px;font-size:13px}
+ h1{font-size:20px;margin-top:3px}p{font-size:14px;margin-top:4px}
+ .dieBtn{min-height:55px;gap:10px;justify-content:center}
+ .dieBtn b{font-size:16px}.dieBtn>div{font-size:13px}
+ .cube{width:47px;padding:7px;gap:3px}
+ .swap{min-height:44px;min-width:60px;flex-direction:row}
+ .snack{padding:5px 8px;font-size:13px;gap:5px}
+ .adjust{min-height:41px;padding:0 8px}
+ .path{min-height:59px;padding:7px 11px;gap:10px}
+ .path b{font-size:15px}.path small,.path span{font-size:13px;margin-top:0}
+ .routes,.foot{gap:7px}
+ .summary{font-size:13px;justify-content:center}
+ .main,.burst,.dodge{min-height:46px;font-size:16px}
+ .quiet{min-height:41px}.recap,.armor,.haul{padding:12px}
+ .notice{font-size:13px}
+}
+@media(max-width:760px) and (max-height:760px) and (orientation:portrait){
+ #panel{gap:7px;padding:9px 12px}.heading h1{font-size:19px}
+ [data-scene=map] h1{display:none}
+ #stage{min-height:0;height:clamp(211px,37dvh,275px)}
+ #hint{display:none} #art{width:96%;min-width:0;max-width:calc((37dvh - 25px)*1.57);margin:31px 0 2px}
+ .path{min-height:53px;padding:4px 10px}.snack{padding:3px 6px}
+ .adjust{font-size:12px;padding:0 6px}
+ .snack .ico{display:none}
+ .foot{gap:5px}.routes{gap:6px}
+ .quiet{min-height:38px;font-size:13px}
+ .summary{font-size:12px}.recap{gap:6px;font-size:14px}
+}
+@media(max-width:760px) and (max-height:760px) and (orientation:portrait){
+ [data-scene=map] .foot{grid-template-columns:1fr 1fr;gap:10px}
+ [data-scene=map] .quiet{padding:0;font-size:12px}
+ .brand{font-size:15px}.mode{font-size:12px;padding-left:7px}header{gap:8px;padding:0 9px}
+ nav button:last-child{font-size:12px}
+}
+@media(max-height:651px) and (orientation:portrait){
+ #panel{gap:5px;padding:6px 10px}
+ .heading h1{margin:0}.dieBtn{min-height:48px}
+ .cube{width:42px}
+ .foot{gap:4px}.main,.dodge,.burst{min-height:42px}
+ .path b{font-size:14px}.path span{font-size:12px}.path{min-height:50px}
+}
+@media(max-height:605px) and (orientation:portrait){
+ header{height:42px}
+ main{min-height:calc(100dvh - 42px)}
+ #stage{height:clamp(177px,calc(100dvh - 371px),235px)}
+ #art{width:min(97%,calc((100dvh - 400px)*1.57));min-width:74%;margin-top:24px}
+ .hud{top:3px;font-size:13px}.hud #cargo{font-size:11px}
+ #panel{gap:4px;padding:5px 10px}
+ #panel .tag{font-size:11px}
+ .armor,.haul,.recap{padding:9px}
+ .path{min-height:46px}.path small{font-size:12px}
+ .snack{padding:1px 5px}.snack small{font-size:11px}
+ .snack .adjust{min-height:37px}.summary{font-size:12px}
+ .foot{gap:5px}.notice{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:565px) and (min-width:641px){
+ header{height:44px}.brand{font-size:16px}.brand .ico{width:25px}
+ main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - 44px);min-height:0}
+ aside{overflow:auto;align-items:start}
+ #panel{padding:9px 13px;gap:7px;min-height:100%}
+ .hud{left:10px;right:10px;top:6px;font-size:14px}#cargo{font-size:12px;padding:4px 10px}
+ #art{margin:32px 0 19px;width:min(98%,calc((100dvh - 99px)*1.575))}
+ #hint{bottom:3px;font-size:12px}
+ .tag{font-size:12px;min-height:18px}.textBtn{min-height:31px}
+ [data-scene=map] h1{display:none}
+ .dieBtn{min-height:42px}.cube{width:39px;padding:6px;gap:3px}.dieBtn>div{font-size:12px}.dieBtn b{font-size:15px}
+ .swap{min-height:40px;flex-direction:row}.snack{padding:4px;font-size:12px}.adjust{min-height:34px;font-size:12px;padding:0 5px}
+ .path{padding:3px 8px;min-height:46px;gap:6px}.path b{font-size:14px}.path span{margin-top:0;font-size:12px}
+ .main,.quiet,.dodge,.burst{min-height:39px;font-size:14px}
+ .routes,.foot{gap:5px}.summary{font-size:12px}
+ h1{font-size:18px}p{font-size:13px;margin:3px 0}
+ .recap,.armor,.haul{padding:9px;font-size:13px;gap:4px}
+ .bars{margin-top:5px}.notice{font-size:12px}
+ [data-scene=map] .foot{grid-template-columns:1fr 1fr}
+ .quiet{padding:0;gap:4px;font-size:12px}
+}
+
+&lt;/style>
+&lt;/head>
+&lt;body>
+&lt;header>
+  &lt;div class="brand">&lt;i data-icon="orbit">&lt;/i>星港食堂&lt;/div>&lt;div class="mode">双骰试航&lt;/div>
+  &lt;nav>&lt;button data-act="help" aria-label="玩法说明">&lt;i data-icon="help">&lt;/i>&lt;span>玩法&lt;/span>&lt;/button>
+    &lt;button data-act="reset" aria-label="重置试航">&lt;i data-icon="reset">&lt;/i>&lt;span>重置&lt;/span>&lt;/button>
+    &lt;button id="leave" data-act="leave" hidden>返回食堂&lt;/button>
+  &lt;/nav>
+&lt;/header>
+&lt;main>
+  &lt;section id="stage" aria-label="雾星棋盘">
+    &lt;div class="hud">&lt;div>&lt;i data-icon="pin">&lt;/i>雾星&lt;span id="place">&lt;/span>&lt;/div>&lt;div id="cargo">&lt;/div>&lt;/div>
+    &lt;div class="sky" aria-hidden="true">&lt;/div>
+    &lt;div id="art">&lt;/div>
+    &lt;div id="hint">&lt;/div>
+  &lt;/section>
+  &lt;aside aria-label="试航操作">&lt;div id="panel">&lt;/div>&lt;/aside>
+&lt;/main>
+&lt;div id="live" class="sr" role="status">&lt;/div>
+&lt;dialog id="modal" aria-labelledby="popTitle">&lt;/dialog>
+&lt;noscript>请启用浏览器的 JavaScript。&lt;/noscript>
+&lt;script>
+// 双骰试航。随机数只在开局或按下掷骰键时产生，复盘复用同一组骰和攻击。
+(function (root) {
+  'use strict';
+  const roll = () => 1 + Math.floor(Math.random()*6);
+  const random = () => ({ pair:[roll(),roll()], hit:[roll()%2,roll()%2] });
+  const lesson = () => ({pair:[2,4], hit:[0,1], lesson:true});
+  function start(seed=lesson()) {
+    return {seed, phase:'map', flip:0, shift:0, path:'rush', hp:2, burst:false, turns:[], result:''};
+  }
+  function stats(s) {
+    const {pair}=s.seed;
+    const move=pair[s.flip]+s.shift, attack=pair[1-s.flip]-s.shift;
+    const bonus=s.path==='rush' &amp;&amp; move>=2 ? 1 : 0;
+    const power=attack+bonus;
+    const safe=s.path==='safe' &amp;&amp; s.phase!=='map';
+    return {move,attack,bonus,power,safe,canBurst:power>=4&amp;&amp;!s.burst,
+      danger:s.seed.hit[2-s.hp],cargo:s.result==='lost'?Number(safe):s.result==='win'?2:1};
+  }
+  const finish = (s,result) => ({...s,phase:'end',result});
+  function step(s,action) {
+    if (action==='reset') return start();
+    if (action==='retry' &amp;&amp; s.phase==='end') return start(s.seed);
+    if (action==='random' &amp;&amp; ['map','end'].includes(s.phase)) return start(random());
+    if (s.phase==='end') return s;
+    if (action==='retreat') return finish(s,'retreat');
+    const t=stats(s);
+    if(s.phase==='map'){
+      if (action==='launch') return {...s,phase:'duel'};
+      if (action==='safe') {
+        // Let a tap on the long path assign the higher die if possible.
+        if (t.move>=4) return {...s,path:'safe'};
+        if (t.attack>=4) return {...s,flip:1-s.flip,shift:-s.shift,path:'safe'};
+        return s;
+      }
+      if (action==='rush') return {...s,path:'rush'};
+      let a;
+      if(action==='swap') a={...s,flip:1-s.flip,shift:-s.shift};
+      if(action==='more'||action==='less') a={...s,shift:s.shift+(action==='more'?1:-1)};
+      if(action==='undo') a={...s,shift:0};
+      if(!a || Math.abs(a.shift)>2) return s;
+      const b=stats(a);
+      if(Math.min(b.move,b.attack)&lt;1||Math.max(b.move,b.attack)>6)return s;
+      if(b.move&lt;4) a.path='rush';
+      return a;
+    }
+    if(s.phase==='duel'){
+      if(action==='burst'&amp;&amp;!t.canBurst) return s;
+      if(!['left','right','burst'].includes(action))return s;
+      const ok=action==='burst'||(action==='left'?0:1)!==t.danger;
+      const a={...s,turns:s.turns.concat(action),burst:s.burst||action==='burst'};
+      if(!ok)return finish(a,'lost');
+      a.hp--;
+      if(!a.hp)a.phase='inner';
+      return a;
+    }
+    if (s.phase==='inner'&amp;&amp;action==='pick')return finish(s,'win');
+    return s;
+  }
+  const api={start,step,stats};
+  if(typeof module!=='undefined' &amp;&amp; module.exports)module.exports=api;
+  else root.FogRun=api;
+})(globalThis);
+
+&lt;/script>
+&lt;script>
+// Original vector pieces. Coordinates use the landing point as the origin.
+window.FogArt=(()=>{
+const rim='#122037',mint='#67f9db',gold='#ffc45a',red='#ff7968';
+const defs=`&lt;defs>
+ &lt;radialGradient id="halo">&lt;stop stop-color="#c69dfb" stop-opacity=".58"/>&lt;stop offset="1" stop-color="#b18cfb" stop-opacity="0"/>&lt;/radialGradient>
+ &lt;linearGradient id="glass" x2="0.4" y2="1">&lt;stop stop-color="#3d7789"/>&lt;stop offset=".45" stop-color="#1b3a55"/>&lt;stop offset="1" stop-color="#101b38"/>&lt;/linearGradient>
+ &lt;linearGradient id="steel" x2="0.35" y2="1">&lt;stop stop-color="#9db9d0"/>&lt;stop offset=".55" stop-color="#557391"/>&lt;stop offset="1" stop-color="#2e3654"/>&lt;/linearGradient>
+ &lt;linearGradient id="white" x2="0.7" y2="1">&lt;stop stop-color="#fffde2"/>&lt;stop offset=".6" stop-color="#e4e6db"/>&lt;stop offset="1" stop-color="#97b4c0"/>&lt;/linearGradient>
+ &lt;linearGradient id="orchid" x2="0.3" y2="1">&lt;stop stop-color="#fcd3ff"/>&lt;stop offset=".52" stop-color="#c181fe"/>&lt;stop offset="1" stop-color="#7244b2"/>&lt;/linearGradient>
+ &lt;linearGradient id="planet" x2=".4" y2="1">&lt;stop stop-color="#547597"/>&lt;stop offset=".12" stop-color="#354766"/>&lt;stop offset=".87" stop-color="#1b2740"/>&lt;/linearGradient>
+ &lt;linearGradient id="gold" x2=".25" y2="1">&lt;stop stop-color="#ffed92"/>&lt;stop offset="1" stop-color="#ed8c29"/>&lt;/linearGradient>
+ &lt;g id="mush">
+ &lt;circle cy="-30" r="68" fill="url(#halo)"/>
+ &lt;path d="M-6 -23Q-7 -7 -12 -5 Q-9 5 11 -1 L8 -23" fill="url(#white)" stroke="#654e91" stroke-width="2"/>
+ &lt;path d="M-30 -26C-14 -13 16 -11 30 -26Q2 -50 -30 -26" fill="#ffe9e9"/>
+ &lt;path d="M-31 -25 C-28 -61 19 -72 31 -27 Q29 -20 18 -23 Q5 -27 -12 -22 Q-27 -20 -31 -25" fill="url(#orchid)" stroke="#f8d6ff" stroke-width="2"/>
+ &lt;ellipse cx="-9" cy="-45" rx="8" ry="4" fill="#fff3fb" transform="rotate(-19 -9 -45)"/>&lt;circle cx="11" cy="-34" r="3" fill="#ffe3ff"/>
+ &lt;/g>
+ &lt;g id="chef" stroke="#172035" stroke-width="3" stroke-linejoin="round">
+ &lt;path d="M-22 -41l-32 6 16 4-6 10 29-10" fill="#ef6140"/>
+ &lt;path d="M-24 -28l4 19 15 -1 2 -20M2 -26l5 18 14 1 -4 -22" fill="#839dad"/>
+ &lt;path d="M-21 -11q18 -5 18 6v4h-21zM5 -12q19 -5 22 6v4H5z" fill="url(#white)"/>
+ &lt;rect x="-30" y="-47" width="16" height="27" rx="5" fill="url(#gold)"/>
+ &lt;path d="M-16 -49L14 -50 23 -19Q5 -13 -18 -18Z" fill="url(#white)"/>
+ &lt;path d="M-17 -40q-11 1 -11 17l12 2 4-13M17 -40l15 11 -6 10 -9-6" fill="url(#white)"/>
+ &lt;path d="M-17 -51Q-3 -42 20 -48L16 -36Q-4 -32 -20 -41Z" fill="#ff7942"/>
+ &lt;circle cx="5" cy="-25" r="4" fill="#f9af48"/>
+ &lt;path d="M-25 -75Q-25 -98 5 -95Q37 -94 32 -63Q31 -44 1 -44Q-32 -45 -25 -75Z" fill="url(#gold)"/>
+ &lt;rect x="-31" y="-73" width="12" height="18" rx="4" fill="#e5b065"/>
+ &lt;path d="M-15 -72Q1 -83 27 -76Q37 -70 29 -57Q25 -50 5 -50Q-19 -50 -15 -72" fill="url(#glass)"/>
+ &lt;path d="M-10 -67l12 -6M-8 -63l8 -4" stroke="#7db4ca" stroke-linecap="round"/>
+ &lt;path d="M5 -65v5M21 -66v5" stroke="#8affed" stroke-width="4" stroke-linecap="round"/>
+ &lt;path d="M-14 -82l-4 -9Q-31 -99 -20 -108Q-14 -113 -9 -110Q-3 -124 10 -113Q24 -117 25 -104Q26 -99 18 -96L17 -85Z" fill="url(#white)"/>
+ &lt;path d="M-7 -90l-3 -8M6 -92v-8" stroke="#b7c7c3"/>
+ &lt;/g>
+ &lt;g id="warden" stroke="#181c37" stroke-width="3.2" stroke-linejoin="round">
+ &lt;path d="M-34 -34l-2 16 -17 7 2 10H-9l-2 -31M10 -34L8 -1h45v-12l-18 -8v-17" fill="url(#steel)"/>
+ &lt;path d="M-41 -69l82 -2 -1 39 -37 16 -42 -12Z" fill="#323957"/>
+ &lt;path d="M-35 -60L3 -45 35 -61 21 -32 0 -24 -21 -29Z" fill="url(#steel)"/>
+ &lt;path d="M0 -45l10 7 -10 9 -10 -9Z" fill="#ffbc68"/>
+ &lt;g id="arm">&lt;path d="M32 -60L52 -77 70 -57 65 -24 44 -14 28 -23Z" fill="url(#steel)"/>
+ &lt;path d="M48 -66L65 -98 68 -57 54 -44Z" fill="#dd6552"/>&lt;path d="M41 -31l24 -12" stroke="#ffb67e" stroke-width="4"/>&lt;/g>
+ &lt;use href="#arm" transform="scale(-1 1)"/>
+ &lt;path d="M-46 -91L-25 -109 18 -110 44 -96 45 -68 4 -49 -43 -65Z" fill="url(#steel)"/>
+ &lt;path d="M-45 -86L1 -75 44 -90 41 -71 2 -57 -40 -70Z" fill="#181930"/>
+ &lt;path d="M-30 -78L-8 -72 -5 -64 -26 -69ZM32 -80L9 -73 6 -65 27 -70Z" stroke="none" fill="#ff7968"/>
+ &lt;path d="M-45 -92L-23 -111 17 -112 44 -96 2 -82Z" fill="#91abc2"/>
+ &lt;path d="M-6 -95L4 -109 17 -98 4 -89Z" fill="#fb8469"/>
+ &lt;path d="M-43 -81L-61 -102 -58 -122 -38 -96ZM42 -81L62 -104 57 -126 37 -96Z" fill="url(#gold)"/>
+ &lt;/g>
+ &lt;g id="box" stroke="#11283b" stroke-width="3" stroke-linejoin="round">
+ &lt;path d="M-37 -13V-52L4 -69 38 -53V-16L-2 0Z" fill="#378c90"/>
+ &lt;path d="M-37 -52L4 -69 38 -53 -2 -35Z" fill="#bbfff0"/>
+ &lt;path d="M-2 -35V0L38 -16V-53Z" fill="#226578"/>
+ &lt;path d="M-36 -32L-3 -18 37 -35M-17 -59L16 -43V-9M-20 -8V-41L19 -60" fill="none" stroke="#65edce" stroke-width="5"/>
+ &lt;rect x="-11" y="-34" width="18" height="17" rx="3" fill="#d1ffdf"/>
+ &lt;path d="M-2 -31v10" stroke="#186979" stroke-width="4"/>
+ &lt;/g>
+ &lt;g id="flag" stroke="#402e34" stroke-width="3">&lt;path d="M-20 0V-80" stroke="#ffe7a8" stroke-width="5"/>&lt;circle cx="-20" cy="-79" r="5" fill="#fff2ae"/>
+ &lt;path d="M-18 -73Q-1 -83 26 -69L13 -57 29 -39Q0 -51 -18 -40Z" fill="url(#gold)"/>
+ &lt;path d="M3 -69L-11 -53H0L-5 -45 12 -60H1Z" stroke="none" fill="#703d29"/>&lt;/g>
+ &lt;/defs>`;
+const at=(x,y,body,k=1,id='')=>`&lt;g transform="translate(${x} ${y}) scale(${k})" ${id}>${body}&lt;/g>`;
+const use=(id,x=0,y=0,k=1)=>at(x,y,`&lt;use href="#${id}"/>`,k);
+const shadow=(w=39)=>`&lt;ellipse rx="${w}" ry="${w*.32}" fill="#101526" opacity=".64"/>`;
+const crop=shadow(48)+use('mush',-20,-8,1.15)+use('mush',17,3,.83)+use('mush',-10,9,.45);
+function stone(a,b,d,c,shade){
+ return `&lt;path d="M-${a} 0v${d}l${a} ${b} ${a} -${b}V0Z" fill="${shade}"/>
+ &lt;path d="M-${a} 0L0 ${b}v${d}l-${a} -${b}Z" fill="#ffffff18"/>
+ &lt;path d="M-${a} 0L0 -${b} ${a} 0 0 ${b}Z" stroke="#cadffc44" stroke-width="1.5" fill="${c}"/>`;
+}
+function island(x,y,w,tint,body,active=false){
+ const h=w*.51;
+ return at(x,y,at(0,26,stone(.84*w,.84*h,18,'#293450','#192644'))+
+ at(0,12,stone(.96*w,.96*h,14,'#3a4763','#202942'))+
+ at(0,6,stone(w,h,8,tint,tint))+
+ stone(w,h,8,'#526281','#34405c')+
+ `&lt;path d="M-${w-7} 0L0 -${h-4} ${w-7} 0 0 ${h-4}Z" stroke="${tint}" stroke-width="${active?4:1.5}" fill="${tint}" fill-opacity="${active?.26:.09}"/>
+ &lt;path d="M-${w*.52} ${h*.26+19}l15 8m${w*.96-15} -8l-15 8" stroke="${tint}" stroke-width="4"/>`+body);
+}
+function label(x,y,txt,c,active=false){
+ let n=Array.from(txt).reduce((z,g)=>z+(g.charCodeAt(0)>127?20:11),0)+34;
+ return at(x,y,`&lt;rect x="-${n/2}" y="-21" width="${n}" height="42" rx="14" stroke="${c}" stroke-width="1.6" fill="${active?c:'#121e34'}"/>
+ &lt;text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="${active?rim:c}">${txt}&lt;/text>`);
+}
+function path(nodes,c,active){
+ const d=nodes.map(p=>p.join(',')).join(' ');
+ return `&lt;g opacity="${active?1:.74}">&lt;polyline points="${d}" fill="none" stroke="#12192e" stroke-width="30"/>&lt;polyline points="${d}" fill="none" stroke="#344361" stroke-width="22"/>
+ &lt;polyline points="${d}" fill="none" stroke="${c}" stroke-width="${active?5:3}" stroke-dasharray="10 10" class="${active?'flow':''}"/>&lt;/g>`;
+}
+
+const nodes={safe:[[102,279],[225,212],[350,145],[475,212],[600,279]],rush:[[102,279],[350,413],[600,279]]};
+function board(s,walking=false){
+ const t=FogRun.stats(s), rush=s.path==='rush', home=s.phase==='map'&amp;&amp;!walking;
+ const inner=s.phase==='inner'||s.result==='win';
+ const retreat=s.result==='retreat', lost=s.result==='lost';
+ const boxed=t.safe, gone=inner||(!s.hp&amp;&amp;retreat);
+ const colors=gone?mint:red;
+ const point=home||retreat?[102,279]:inner?[600,279]:[513,312];
+ const person=shadow(34)+use('chef',0,0,.84);
+ const bayColor=t.move>=4||t.attack>=4?mint:'#9bb7cb';
+ const ship=island(102,279,93,'#a3c3ee',home||retreat?person:'');
+ const piece=walking?at(102,279,person,1,'id="walker"'):!home&amp;&amp;!retreat&amp;&amp;!lost?at(...point,person):'';
+ const waypoint=`&lt;path d="M-17 0L0 -9 17 0 0 9Z" fill="${bayColor}"/>`;
+ return path(nodes.safe,bayColor,!rush)+path(nodes.rush,gold,rush)+path([[600,279],[752,197]],gone?mint:'#9caecc',gone)+
+ ship+label(98,372,home?'入口 · 你':retreat?'已撤退':'入口','#bfdaf8')+
+ at(0,0,island(225,212,42,bayColor,waypoint)+island(475,212,42,bayColor,waypoint)+
+ island(350,145,91,bayColor,shadow()+use('box'),!rush)+
+ label(350,36,boxed?'已保货':home?'寄存站 · 4 步':'寄存站',bayColor,!rush),1,'data-tile="safe"')+
+ at(0,0,island(350,413,96,gold,shadow(32)+use('flag'),rush)+
+ label(350,512,home?'侧袭台 · 2 步':'侧袭台',gold,rush),1,'data-tile="rush"')+
+ island(600,279,105,colors,gone?'':shadow(61)+'&lt;g class="float">'+use('warden',0,0,1.03)+'&lt;/g>')+
+ label(600,391,gone?'已击退':lost?'战败':'雾甲守卫',colors)+
+ at(0,0,island(752,197,86,gone?mint:'#bb94ff',s.result==='win'?'':crop,inner)+label(750,79,s.result==='win'?'已采集':'内圈 · 雾菇',gone?mint:'#e3ccff',inner),1,'data-tile="pick"')+piece;
+}
+function duel(s){
+ const {danger}=FogRun.stats(s);
+ const lane=(x,i)=>{
+   const hot=danger===i,c=hot?red:mint;
+   const stripes=Array.from({length:6},(_,j)=>`&lt;path d="M${-79+j*28} -7l17 14" stroke="${c}" stroke-width="9" opacity=".8"/>`).join('');
+   return at(0,0,path([[430,160],[x,339]],c,hot)+
+     island(x,339,156,c,hot?stripes:`&lt;path d="M-35 1l25 13 46 -26" fill="none" stroke="${mint}" stroke-width="11"/>`,hot)+
+     label(x,475,(i?'右':'左')+(hot?'侧 · 危险':'侧 · 反击'),c,hot),1,'data-tile="'+(i?'right':'left')+'"');
+ };
+ const mask=danger?'516 236 693 325 599 378 465 272':'344 236 167 325 261 378 395 272';
+ return lane(211,0)+lane(649,1)+
+  island(430,160,142,red,shadow(76)+'&lt;g class="float">'+use('warden',0,-2,1.18)+'&lt;/g>',true)+
+  `&lt;polygon class="threat" points="${mask}" fill="#ff6552" opacity=".38"/>`+
+  label(160,92,'雾甲守卫 · '+s.hp+' 层',red)+
+  island(430,427,115,'#b6cdee',`&lt;g id="actor">${shadow()+use('chef',0,0,1.1)}&lt;/g>`);
+}
+function scene(s,walking){
+ return `&lt;svg viewBox="0 0 860 546" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${defs}${s.phase==='duel'?duel(s):board(s,walking)}&lt;/svg>`;
+}
+function sky(){
+ let n=66;
+ function rand(){n=n*16807%2147483647;return n/2147483647;}
+ let a='';
+ for(let i=0;i&lt;214;i++){
+  const x=rand()*1000, y=rand()*850, r=rand()**3*2+.25;
+  a+=`&lt;circle cx="${x|0}" cy="${y|0}" r="${r.toFixed(1)}" fill="${i%9?'#c3e9ff':'#ffe998'}" opacity="${(.2+rand()*.73).toFixed(1)}"/>`;
+ }
+ for (const [x,y,w] of [[42,527,25],[10,202,12],[913,590,27],[834,669,8],[881,518,10],[165,754,23],[207,743,9],[350,25,29],[304,60,11]])a+=at(x,y,stone(w,w*.5,w,'#384765','#202a45'));
+ return `&lt;svg viewBox="0 0 1000 850" preserveAspectRatio="xMidYMid slice">
+ &lt;defs>&lt;linearGradient id="moon" x2=".35" y2=".88">&lt;stop stop-color="#758eca"/>&lt;stop offset=".14" stop-color="#495a8c"/>&lt;stop offset=".95" stop-color="#1d2945"/>&lt;/linearGradient>&lt;/defs>
+ ${a}
+ &lt;g transform="translate(103 129) rotate(-28)" opacity=".78">&lt;ellipse rx="176" ry="34" stroke="#ccbff8" stroke-width="5" fill="none" opacity=".25"/>&lt;circle r="98" fill="url(#moon)"/>&lt;path d="M-169 0 A169 32 0 0 0 169 0" stroke="#a8a3d9" stroke-width="10" fill="none" opacity=".4"/>&lt;/g>
+ &lt;g transform="translate(537 491) rotate(-19)" stroke="#879ad7" stroke-width="1.3" fill="none" opacity=".16">&lt;ellipse rx="590" ry="269"/>&lt;ellipse rx="620" ry="282"/>&lt;/g>
+ &lt;/svg>`;
+}
+return {scene,sky,nodes};
+})();
+
+&lt;/script>
+&lt;script>
+(()=>{
+ 'use strict';
+ const R=FogRun, A=FogArt, $=q=>document.querySelector(q);
+ const icons={
+  orbit:'&lt;ellipse rx="9" ry="9" cx="12" cy="12"/>&lt;ellipse rx="14" ry="3.5" cx="12" cy="12" transform="rotate(-27 12 12)"/>',
+  help:'&lt;circle cx="12" cy="12" r="9"/>&lt;path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.1"/>',
+  pin:'&lt;path d="M12 22C8 17 4 14 4 10a8 8 0 1 1 16 0c0 4-4 7-8 12Z"/>&lt;circle cx="12" cy="10" r="2.8"/>',
+  reset:'&lt;path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/>',
+  food:'&lt;path d="M4 14Q1 14 2 11C5 0 19 0 22 11Q23 14 20 14ZM9 14L7 21Q12 23 17 21L15 14M8 9l1 -1m6 2h.2"/>',
+  arrow:'&lt;path d="M3 12h17m-7-7 7 7-7 7"/>',left:'&lt;path d="M21 12H4m7-7-7 7 7 7"/>',
+  swap:'&lt;path d="M3 8h17l-5-5M21 16H4l5 5"/>',
+  bolt:'&lt;path d="M14 2 4 14h7l-1 8 10-12h-7Z"/>',
+  box:'&lt;path d="m12 2 10 5v10l-10 5-10-5V7Zm0 20V12l10-5M2 7l10 5M7 4.5 17 10v4"/>',
+  pot:'&lt;path d="M2 12h20Q20 20 12 20T2 12M8 22h8M7 9Q9 7 7 4m5 5q2-3 0-6m5 6q2-2 0-5"/>',
+  die:'&lt;rect x="3" y="3" width="18" height="18" rx="4"/>&lt;path d="M8 8h.2M12 12h.2M16 16h.2" stroke-width="3.5"/>',
+  back:'&lt;path d="m9 4-6 6 6 6M3 10h12a6 6 0 0 1 0 12h-3"/>',
+  guard:'&lt;path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/>',
+  check:'&lt;path d="m4 12 6 6L20 6"/>'
+ };
+ const icon=k=>'&lt;svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'&lt;/svg>';
+ const btn=(key,text,cls='',off=false)=>`&lt;button type="button" data-act="${key}" class="${cls}" ${off?'disabled':''}>${text}&lt;/button>`;
+ const die=(n,col='')=>`&lt;span class="cube ${col}" aria-label="${n} 点">${Array.from({length:9},(_,i)=>'&lt;i class="'+(['','4','08','048','0268','02468','023568'][n].includes(i)?'dot':'')+'">&lt;/i>').join('')}&lt;/span>`;
+ const modal=$('#modal'),art=$('#art'),panel=$('#panel');
+ const embedded=parent!==window&amp;&amp;['fog-encounter','fog-practice'].includes(window.name);
+ const official=embedded&amp;&amp;window.name==='fog-encounter';
+ let s=official?R.step(R.start(),'random'):R.start(), locked=false, previous=0, reported=false;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const delay=n=>new Promise(r=>setTimeout(r,motion.matches?0:n));
+ const names={rush:'侧袭台',safe:'寄存站',left:'向左躲',right:'向右躲',burst:'突击破甲'};
+ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+ $('.sky').innerHTML=A.sky();
+ $('#leave').hidden=!embedded||official;
+ const top=(tag,title,info='')=>`&lt;div class="heading">&lt;div class="tag">${tag}&lt;/div>&lt;h1>${title}&lt;/h1>${info?'&lt;p>'+info+'&lt;/p>':''}&lt;/div>`;
+ const retreat=()=>btn('retreat',icon('back')+'撤退 · 保住 1 份雾菇','quiet');
+ const stateName=()=>s.phase==='map'?'外围栈桥':s.phase==='duel'?'守卫遭遇':s.phase==='inner'?'内圈':'航程结算';
+ function map(t){
+   const label=s.seed.lesson?'首局示范 · 2 和 4':'随机双骰 · '+s.seed.pair.join(' 和 ');
+   const useFood=s.shift?'已调 '+Math.abs(s.shift)+' 点':'最多挪 2 点';
+   const card=(key,cost,sub,i,off=false)=>btn(key,icon(i)+'&lt;div>&lt;b>'+names[key]+'&lt;small>'+cost+'&lt;/small>&lt;/b>&lt;span>'+sub+'&lt;/span>&lt;/div>&lt;em>'+(s.path===key?'✓':'')+'&lt;/em>','path '+key+(s.path===key?' on':''),off);
+   return top('&lt;span>'+label+'&lt;/span>'+(!official?btn('random',icon('die')+'掷新骰','textBtn'):''),'分配双骰，选条路')
+    +`&lt;div class="diceRow">
+       ${btn('swap',die(t.move,'sea')+'&lt;div>移动&lt;b>'+t.move+' 步&lt;/b>&lt;/div>','dieBtn move')}
+       ${btn('swap',icon('swap')+'&lt;small>交换&lt;/small>','swap')}
+       ${btn('swap',die(t.attack)+'&lt;div>战斗&lt;b>'+t.attack+' 点&lt;/b>&lt;/div>','dieBtn power')}
+     &lt;/div>
+     &lt;div class="snack">${icon('pot')}&lt;div>香辣烤菇&lt;small>${useFood}&lt;/small>&lt;/div>
+       ${btn('less','战斗 +1','adjust',R.step(s,'less')===s)}
+       ${btn('more','移动 +1','adjust',R.step(s,'more')===s)}
+     &lt;/div>
+     &lt;div class="routes">${card('rush','2 步',t.move&lt;2?'步行补 1 格，无先手加成':'先手 +1 战力，战败会丢货','bolt')}
+       ${card('safe','4 步',t.move>=4?'保住 1 份菇，战败也能带回':t.attack>=4?'交换双骰，战败也能保货':'移动不足，试试调点或走侧袭台','box',Math.max(t.move,t.attack)&lt;4)}
+     &lt;/div>
+     &lt;div class="summary">${icon('bolt')}&lt;b>战力 ${t.power}&lt;/b> · ${t.canBurst?'可突击破 1 层甲':'未满 4，靠两次反击破甲'}&lt;/div>
+     &lt;div class="foot">${btn('launch','走'+names[s.path]+icon('arrow'),'main')+retreat()}&lt;/div>`;
+ }
+ function duel(t){
+   const warning=t.danger?'右':'左';
+   const can=t.canBurst;
+   return top('交锋　/　'+names[s.path]+'　·　战力 '+t.power,'守卫攻击'+warning+'侧', '选另一边落脚，躲开就能反击。没有倒计时。')
+    +`&lt;div class="armor">&lt;div>${icon('guard')}守卫护甲 &lt;b>${s.hp} / 2&lt;/b>&lt;/div>&lt;div class="bars">&lt;i>&lt;/i>&lt;i class="${s.hp===1?'spent':''}">&lt;/i>&lt;/div>&lt;/div>
+    &lt;div class="notice">${t.safe?icon('box')+'雾菇已寄存，战败也能带回。':icon('food')+'雾菇随身。踩中危险侧会丢失。'}&lt;/div>
+    &lt;div class="foot">
+     ${btn('burst',icon('bolt')+(s.burst?'突击已用完':can?'突击 · 直接破 1 层甲':'突击需 4 战力'),'burst',!can)}
+     &lt;div class="two">${btn('left',icon('left')+'向左躲','dodge')+btn('right','向右躲'+icon('arrow'),'dodge')}&lt;/div>
+     ${retreat()}
+    &lt;/div>`;
+ }
+ function end(t){
+  const win=s.result==='win',lost=s.result==='lost';
+  const title=win?'两份雾菇到手！':lost?t.safe?'守卫拦路，寄存生效':'战败，船货丢失':'已安全撤退';
+  const hit=s.turns.length-1;
+  const info=win?(official?'回港后可以直接做第一锅菜。':'够做一锅雾菇汤或焖饭。') :lost?
+    '第 '+(hit+1)+' 击踩到了'+(s.seed.hit[hit]?'右':'左')+'侧。'+(t.safe?'寄存站保住了外围那一份。':'没寄存的雾菇掉进了雾里。'):'带回外围的雾菇，下次再来。';
+  const route=s.path==='safe'?'寄存站':t.bonus?'侧袭台 · 先手 +1':'步行 · 无加成';
+  const row=(a,b)=>'&lt;div class="row">&lt;span>'+a+'&lt;/span>&lt;b>'+b+'&lt;/b>&lt;/div>';
+  return top('本趟结算　/　'+(official?'雾星':'独立试航'),title,info)+
+    '&lt;div class="haul">'+icon('food')+'带回雾菇 &lt;strong>× '+t.cargo+'&lt;/strong>&lt;/div>&lt;div class="recap">'+
+     row('原骰',s.seed.pair.join(' ＋ '))+row('分配','移动 '+t.move+' · 战斗 '+t.attack)+row('经过',s.turns.length?route:'入口')+
+     row('交锋',s.turns.map(k=>names[k]).join(' → ')||'未交手')+'&lt;/div>'+
+     '&lt;div class="foot">'+(official?btn('settle',lost&amp;&amp;!t.safe?'空手回店 · 可再出航':'返航入库'+icon('arrow'),'main'):
+     btn('random',icon('die')+'随机再掷','main')+btn('retry',icon('reset')+'同骰复盘','dodge'))+'&lt;/div>';
+ }
+
+ function render(animate=''){
+   const t=R.stats(s);
+   document.body.dataset.scene=s.phase;
+   $('#place').textContent=stateName();
+   $('#cargo').innerHTML=icon(t.safe?'box':'food')+(s.phase==='end'?'带回':t.safe?'已寄存':'雾菇')+' &lt;b>'+t.cargo+' / 2&lt;/b>';
+   art.innerHTML=A.scene(s);
+   panel.innerHTML=s.phase==='map'?map(t):s.phase==='duel'?duel(t):s.phase==='end'?end(t):
+     top('击退守卫　/　通路已开','去内圈采雾菇','点右上方的紫色蘑菇，或用下方按钮收下第二份食材。')+
+     '&lt;div class="haul">'+icon('food')+'已有 1 份 &lt;strong>＋ 1&lt;/strong>&lt;/div>&lt;div class="foot">'+btn('pick',icon('food')+'采下内圈雾菇','main')+retreat()+'&lt;/div>';
+   $('#hint').innerHTML=icon(s.phase==='duel'?'guard':'food')+({
+     map:'带回 2 份雾菇 · 击退守卫后采内圈',
+     duel:(s.hp===1?'还差 1 层':'破掉 2 层甲')+' · 避开红色斜纹',
+     inner:'内圈已开放 · 采下第 2 份雾菇',
+     end:official?'确认后结算到食堂':'独立试航 · 不改变食堂存档'
+   }[s.phase]);
+   $('#live').textContent=$('h1').textContent+(s.phase==='map'?'，移动'+t.move+'，战斗'+t.attack:'');
+   if(animate&amp;&amp;!motion.matches){
+    const elems=animate==='die'?document.querySelectorAll('.cube'):[$('.heading')];
+    for(const e of elems)e.animate(animate==='die'?[{transform:'translateY(-6px) rotate(-90deg)'},{transform:'rotate(0)'}]:[{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+   }
+ }
+ function openHelp(reset=false){
+   const rule=(name,desc)=>'&lt;p>&lt;b>'+name+'&lt;/b>　'+desc+'&lt;/p>';
+   modal.innerHTML=reset?'&lt;h2 id="popTitle">重置这次试航？&lt;/h2>&lt;p>恢复首局的 2 点和 4 点，重新在外围出发。不会改动食堂进度。&lt;/p>&lt;div class="two">'+btn('cancel','继续玩','dodge')+btn('confirm','确认重置','main')+'&lt;/div>':
+    '&lt;h2 id="popTitle">怎样带回两份雾菇？&lt;/h2>'+
+    rule('分配双骰','你已经采到外围一份菇。点骰子交换移动和战斗点数。每局有一份香辣烤菇，出发前可在两骰间挪动最多 2 点，每颗保持在 1 到 6 点。可以反向调回。')+
+    rule('选路线','侧袭台走 2 步，战力等于战斗骰加 1。只有 1 步时可步行补足，没有加成。寄存站走 4 步，可保住一份菇。多余步数可以不用。')+
+    rule('打守卫','看红色斜纹，躲到另一边就能反击。破甲两次就能采内圈。战力达到 4 可用一次突击，直接破一层甲。没有倒计时。')+
+    rule('保住货物','撤退保留一份。踩错一次战败，只保住寄存的菇。'+(official?'本场结束后确认，结果会计入这趟航行。':'同骰复盘会重现骰点和守卫顺序。练习不写入食堂存档。'))+
+    rule('键盘','分配时按空格交换，1 / 2 选路，回车出发。交锋用左右键闪避，空格突击。')+
+    btn('cancel','明白了','main');
+   modal.showModal();
+ }
+ function finishHost(outcome){
+   if(!embedded||reported)return;
+   reported=true;
+   parent.postMessage({type:'fog-dice',result:outcome,safe:R.stats(s).safe},'*');
+ }
+ async function act(k){
+   if(locked||reported)return;
+   if(modal.open){
+    if(!['cancel','confirm'].includes(k))return;
+    modal.close();document.activeElement?.blur();if(k==='cancel')return;
+    k='reset';
+   }else{
+    if(k==='help'||k==='reset'&amp;&amp;!official)return openHelp(k==='reset');
+    if(k==='leave'&amp;&amp;!official)return finishHost('close');
+    if(k==='settle'&amp;&amp;official&amp;&amp;s.phase==='end')return finishHost(s.result);
+    if(official&amp;&amp;['retry','random','reset'].includes(k))return;
+   }
+   const a=R.step(s,k);
+   if(a===s){
+     if(k==='safe')$('#hint').textContent='寄存需 4 步 · 可用烤菇调点';
+     return;
+   }
+   const prev=s.phase;
+   if(k==='launch'||prev==='duel'&amp;&amp;k!=='retreat'||k==='pick'){
+     locked=true;
+     document.body.classList.add('busy');
+     try{
+      if(k==='launch'){
+       art.innerHTML=A.scene(s,true);
+       const points=A.nodes[s.path],walker=$('#walker');
+       for(let i=1;i&lt;points.length;i++){
+        const [x,y]=points[i], [x0,y0]=points[i-1];
+        const frames=[[x0,y0],[(x+x0)/2,(y+y0)/2-15],[x,y]].map(([a,b])=>({transform:'translate('+a+'px,'+b+'px)'}));
+        if(!motion.matches)await walker.animate(frames,{duration:235,easing:'ease-in-out'}).finished;
+        walker.setAttribute('transform','translate('+x+' '+y+')');
+        if(i===2&amp;&amp;s.path==='safe')$('#hint').textContent='寄存成功 · 雾菇已送回母港';
+       }
+       await delay(140);
+      }else if(k==='pick'){
+       $('#hint').textContent='雾菇 +1　·　两份已集齐';await delay(260);
+      }else{
+       const d=k==='burst'?[0,-196]:[k==='left'?-210:210,-90];
+       $('#hint').textContent=a.result==='lost'?'踩中危险区！':(k==='burst'?'突击命中':'反击成功')+' · 护甲 −1';
+       if(!motion.matches)await $('#actor').animate([{transform:'none'},{transform:'translate('+d[0]+'px,'+d[1]+'px)'},{transform:'none'}],{duration:390,easing:'ease-in-out'}).finished;
+       const flash=document.createElement('div');
+       flash.className='flash '+(a.result==='lost'?'fail':'');flash.textContent=a.result==='lost'?'战败':'−1';
+       art.appendChild(flash);
+       await delay(320);
+      }
+     }finally{locked=false;document.body.classList.remove('busy');}
+   }
+   s=a;
+   render(['swap','random','reset','retry'].includes(k)?'die':prev!==s.phase?'screen':'');
+ }
+ document.addEventListener('click',e=>{
+  const target=e.target.closest('[data-act],[data-tile]');
+  if(!target||target.disabled)return;
+  const k=target.dataset.act||target.dataset.tile;
+  if(e.detail &amp;&amp; previous &amp;&amp; e.timeStamp-previous.time&lt;230 &amp;&amp; Math.hypot(e.clientX-previous.x,e.clientY-previous.y)&lt;20 &amp;&amp; previous.k!==k)return;
+  previous={time:e.timeStamp,k,x:e.clientX,y:e.clientY};
+  act(k);
+ });
+ document.addEventListener('keydown',e=>{
+  if(modal.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.target.closest('button')&amp;&amp;[' ','Enter'].includes(e.key))return;
+  const k=({map:{' ':'swap',1:'rush',2:'safe',Enter:'launch'},duel:{ArrowLeft:'left',ArrowRight:'right',' ':'burst'},inner:{Enter:'pick'},end:{Enter:official?'settle':'retry'}}[s.phase])[e.key];
+  if(k){e.preventDefault();act(k);}
+ });
+ if(official) $('[data-act=reset]').hidden=true;
+ render('die');
+})();
+
+&lt;/script>
+&lt;/body>
+&lt;/html>
+</textarea>
+  <div id="app">
+    <header>
+      <div class="brand"><span data-icon="logo"></span><strong>星港食堂</strong></div>
+      <nav id="chart" aria-label="星图"></nav>
+      <div class="tools">
+        <button data-do="log" class="tool log" aria-label="星图手账"><i data-icon="book"></i><span>手账</span></button>
+        <button data-do="sound" class="tool" aria-label="关闭音效" title="关闭音效"><i data-icon="sound"></i></button>
+        <button data-do="help" class="tool" aria-label="玩法" title="玩法"><i data-icon="help"></i></button>
+        <button data-do="reset" class="tool reset" aria-label="重置" title="重置"><i data-icon="reset"></i><span>重置</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="stage" aria-label="可移动的场景">
+        <canvas id="world" aria-label="点地面行走，点场景标记前往互动"></canvas>
+        <div id="location"></div>
+        <div id="trip"></div>
+        <div id="markers"></div>
+        <div id="floatText" aria-hidden="true"></div>
+        <div id="guide"></div>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside aria-label="操作台">
+        <div id="ledger"></div><div id="inventory"></div>
+        <div id="tabs"></div><div id="panel" aria-live="polite"></div>
+        <div id="actions"></div>
+      </aside>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  </div>
+  <noscript>请在启用 JavaScript 的浏览器中打开本文件。</noscript>
+  <script>
+/* One return trip, one shared pantry. Only a confirmed dish can change a star. */
+(function (root) {
+  'use strict';
+
+  const goods = { mushroom: '雾菇', shoot: '云笋', shell: '盐贝', orange:'暖橙' };
+  const planets = { fog: '雾星', tide: '潮星', sun:'暖星' };
+  const dishes = {
+    soup: { name: '雾菇汤', type: '家乡菜', guest: '阿禾', cost: { mushroom: 2 } },
+    crew: { name: '雾菇焖饭', type: '船员餐', guest: '船员', cost: { mushroom: 2 } },
+    broth: { name: '云笋羹', type: '家乡菜', guest: '阿禾', cost: { shoot: 1 } },
+    chowder: { name: '盐贝煲', type: '家乡菜', guest: '小满', cost: { shell: 2 } },
+    jelly: { name:'暖橙冻', type:'园丁的约定', guest:'阿晴', cost:{orange:1} },
+    duet: { name: '笋贝双鲜', type: '合菜', guest: '小满', cost: { shoot: 1, shell: 1 } }
+  };
+  const empty = () => ({ mushroom: 0, shoot: 0, shell: 0, orange:0 });
+  const freshTrip = () => ({
+    bag: empty(), outer: false, inner: false, crossed: false,
+    shift:null,mirror:null, harvested:false, gathered: false, won: false, hits: 0, step: null
+  });
+  function start() {
+    return {
+      scene: 'port', planet: null, trips: 0, losses: 0, withdrawals: 0,
+      sun:false, seed:false, seedAt:0, escort:false, firstShop:null, pier:false, window:false,
+      tickets:0, earned:0, spent:0, nights:0, served:{}, logs:[], source:'mushroom', ending:null,
+      route: null, fog: false, tide: false, pantry: empty(), receipt: null,
+      ...freshTrip()
+    };
+  }
+
+  const names = (store, fallback = '空') =>
+    Object.keys(goods).filter(k => store[k]).map(k => goods[k] + ' ×' + store[k]).join(' · ') || fallback;
+  const produce = s => s.planet === 'fog' ? 'mushroom' : s.planet==='sun'?'orange':'shell';
+  const threat = (s, offset = 0) => s.planet === 'tide' && (s.hits + offset) % 2 ? 'right' : 'left';
+  const pass = s => s.route === 'crew' && !s.fog && !s.pantry.shoot;
+  const visiting = s => s.planet === 'fog' && s.fog;
+  const tideChart = s => s.planet === 'tide' && s.route === 'soup';
+  const stars = s => Number(s.fog) + Number(s.tide) + Number(s.sun);
+  function orders(s) {
+    if (s.tide) return s.firstShop && !s.sun ? ['jelly'] : [];
+    if (!s.route) return ['soup', 'crew'];
+    if (!s.fog) return ['broth'];
+    return [s.route === 'soup' || s.escort ? 'chowder' : 'duet'];
+  }
+  function canCook(s, id) {
+    return s.scene === 'port' && orders(s).includes(id) &&
+      Object.entries(dishes[id].cost).every(([k, n]) => s.pantry[k] >= n);
+  }
+  // The two first dishes cost the same. The grove always supplies both servings.
+  function shortage(s, item, onboard = false) {
+    const order=orders(s)[0];
+    const wanted=order ? dishes[order].cost[item] || 0 : 0;
+    return Math.max(0,wanted-s.pantry[item]-(onboard?s.bag[item]:0));
+  }
+  function canGather(s, site) {
+    if (s.scene!=='field' || s.planet==='sun' || visiting(s) || s[site]) return false;
+    if (site!=='outer' && site!=='inner') return false;
+    if (site==='inner' && ((!s.won && !s.crossed) || (s.escort && !s.outer))) return false;
+    // During the crew expedition optional low-road mushrooms are carried at
+    // risk, then handed to the crew. Keep that encounter available for retries.
+    return pass(s) || shortage(s,produce(s),true)>0;
+  }
+  const ready = s => orders(s).some(id => canCook(s, id));
+  const canSail = (s, target) => s.scene === 'port' && !ready(s) &&
+    ((target === 'fog' && !s.fog) || (target === 'tide' && s.fog && !s.tide) || (target==='sun' && !!s.firstShop));
+  function castOff(s, planet) {
+    return { ...s, ...freshTrip(), won:s.escort && planet==='tide', scene: 'field', planet, receipt: null, trips: s.trips + 1 };
+  }
+  function dock(s, reason) {
+    const pantry = { ...s.pantry };
+    const stored = { ...s.bag };
+    const shared = pass(s) ? stored.mushroom : 0;
+    stored.mushroom -= shared;
+    if (reason !== 'loss') {
+      for (const k of Object.keys(goods)) pantry[k] += stored[k];
+    }
+    const planted=s.planet==='sun' && s.harvested && s.mirror==='nursery';
+    const receipt = { reason, planet: s.planet, cargo: s.bag, stored, shared, planted };
+    return {
+      ...s, ...freshTrip(), scene: 'port', planet: null, pantry, receipt,seed:s.seed||planted,seedAt:planted?s.nights:s.seedAt,
+      withdrawals: s.withdrawals + Number(reason === 'withdraw')
+    };
+  }
+  // Commands that do not apply to the current phase are idempotent no-ops.
+  // This also makes a second tap during a scene change harmless.
+  function step(s, action, arg) {
+    if (action === 'reset') return start();
+    if (s.scene === 'port') {
+      if (action === 'sail' && canSail(s, arg)) return castOff(s, arg);
+      if (action !== 'cook' || !canCook(s, arg)) return s;
+      const pantry = { ...s.pantry };
+      for (const [k, n] of Object.entries(dishes[arg].cost)) pantry[k] -= n;
+      const joinsFog=arg==='soup'||arg==='broth', joinsTide=arg==='duet'||arg==='chowder';
+      if(joinsFog) pantry.mushroom++;
+      if(joinsTide) pantry.shell++;
+      return {
+        ...s, pantry, route: s.route || arg,
+        fog:s.fog||joinsFog, tide:s.tide||joinsTide, sun:s.sun||arg==='jelly',
+        scene:'port', receipt: { reason: 'dish', dish: arg }
+      };
+    }
+    if (s.scene === 'field') {
+      const item = produce(s);
+      switch (action) {
+        case 'bank': return dock(s, 'bank');
+        case 'outer': case 'inner':
+          if (!canGather(s,action)) return s;
+          return { ...s, [action]: true, bag: { ...s.bag, [item]: s.bag[item] + 1 } };
+        case 'challenge':
+          if (!s.outer || s.won || visiting(s) || s.planet==='sun') return s;
+          return { ...s, scene: 'battle', hits: 0, step: null };
+        case 'gate':
+          if (s.planet !== 'fog' || !pass(s) || s.crossed) return s;
+          return { ...s, crossed: true };
+        case 'grove':
+          if (s.planet !== 'fog' || !s.crossed || s.gathered) return s;
+          return { ...s, gathered: true, bag: { ...s.bag, shoot: 2 } };
+      }
+    }
+    if (s.scene === 'battle') {
+      if (action === 'withdraw') return dock(s, 'withdraw');
+      if (action !== 'dodge' || !['left', 'right'].includes(arg)) return s;
+      if (arg === threat(s)) {
+        return { ...s, scene: 'lost', step: arg, losses: s.losses + 1,
+          receipt: { reason: 'loss', planet: s.planet, cargo: s.bag }, bag: empty() };
+      }
+      const hits = s.hits + 1;
+      const won = hits === 2;
+      return { ...s, hits, step: arg, won, scene: won ? 'field' : 'battle' };
+    }
+    if (s.scene === 'lost') {
+      if (action === 'retry') return castOff(s, s.planet);
+      if (action === 'goHome') {
+        return { ...dock(s, 'loss'), receipt: s.receipt };
+      }
+    }
+    return s;
+  }
+
+  const api = { goods, planets, dishes, start, names, produce, threat, pass, stars,
+    visiting, tideChart, shortage, canGather,
+    orders, canCook, ready, canSail, step };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KitchenRules = api;
+})(globalThis);
+
+</script>
+  <script>
+/* Pure night-service rules. Economy advances only on an explicit sale. */
+(function(root) {
+  'use strict';
+  const R = typeof module !== 'undefined' && module.exports ? require('./rules.js') : root.KitchenRules;
+  const menu = {
+    bun:   {name:'雾菇饭团', cost:{mushroom:1}, value:2, art:'mushroom'},
+    kebab: {name:'盐贝串', cost:{shell:1}, value:2, art:'shell'},
+    rice:  {name:'双港烩饭', cost:{mushroom:1,shell:1}, value:5, art:'bowl'},
+    soda:  {name:'暖橙汽水', cost:{orange:1}, value:3, art:'orange'},
+    pie:   {name:'蜜菇松饼', cost:{mushroom:1,orange:1}, value:6, art:'pot'},
+    grill: {name:'橙香烤贝', cost:{shell:1,orange:1}, value:6, art:'tide'}
+  };
+  const crowds = [
+    {name:'搬运班', wants:'雾菇饭团', ids:['bun'], tip:2, line:'能单手拿着吃吗？我得去接驳船了。'},
+    {name:'赶潮队', wants:'盐贝串', ids:['kebab'], tip:2, line:'多烤一会儿，烤到贝壳边上微微焦。'},
+    {name:'拼桌客', wants:'双港烩饭', ids:['rice'], tip:3, line:'这边能拼桌吗？锅底的饭也给我。'},
+    {name:'观星团', wants:'任意橙味', ids:['soda','pie','grill'], tip:2, line:'带一口阳光去值夜，今晚要看流星呢。'}
+  ];
+  const plans = {
+    pier:{name:'双泊位',icon:'ship',desc:'每晚收菇、贝各 1。每天都能做双港烩饭。'},
+    window:{name:'外带窗',icon:'shop',desc:'单料菜每晚多收 2 券。每天选一位供货人。'}
+  };
+  const feast = {
+    pot:{name:'三港暖锅',cost:{mushroom:2,shell:2,orange:1},motto:'先给值夜的人留一碗汤。',end:'小满把锅挪到灯下。最后一班摆渡船靠岸时，汤还滚着。'},
+    cup:{name:'落日橙盏',cost:{mushroom:1,shell:1,orange:2},motto:'把暖星的太阳分给每个人。',end:'阿晴在每一只橙盏里点上灯。今晚，走得最远的船也认得回家的路。'}
+  };
+  const costs={first:6,extra:9,express:2,banquet:18};
+  const crowd=(s,offset=0)=>crowds[(s.nights+offset)%crowds.length];
+  const has=(pantry,cost)=>Object.entries(cost).every(([key,n])=>pantry[key]>=n);
+  function delta(pantry,cost,sign=1) {
+    const p={...pantry};
+    for (const [key,n] of Object.entries(cost)) p[key]+=n*sign;
+    return p;
+  }
+  const gap=(p,cost)=>Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,Math.max(0,v-p[k])]).filter(([,n])=>n));
+  const available=s=>Object.keys(menu).filter(k=>k==='bun'|| (s.tide&&!menu[k].cost.orange) || s.sun);
+  const plansCost=s=>s.firstShop?costs.extra:costs.first;
+  const canBuild=(s,k)=>s.scene==='port' && s.tide && Object.hasOwn(plans,k) && !s[k] &&
+    (!s.firstShop || s.ending) && s.tickets>=plansCost(s);
+  const nextFruit=s=>s.seed && (s.nights-s.seedAt)%2===1;
+  function delivery(s,source=s.source) {
+    const goods=s.pier ? {mushroom:1,shell:1} : {[source]:1};
+    if (nextFruit(s)) goods.orange=1;
+    return goods;
+  }
+  function quote(s,id,source=s.source) {
+    const d=menu[id];
+    const extra=s.window && Object.keys(d.cost).length===1 ? 2:0;
+    const tip=crowd(s).ids.includes(id)?crowd(s).tip:0;
+    const value=d.value+tip+extra;
+    const received=delivery(s,source);
+    const after=delta(delta(s.pantry,d.cost,-1),received);
+    return {id,base:d.value,extra,tip,value,received,after};
+  }
+  const canSell=(s,id)=>s.scene==='port' && s.fog && available(s).includes(id) && has(s.pantry,menu[id].cost);
+  const canFeast=(s,k)=>s.scene==='port' && !s.ending && s.sun && s.tickets>=costs.banquet &&
+    Object.hasOwn(feast,k) && has(s.pantry,feast[k].cost);
+  const canBuy=(s,k)=>s.scene==='port' && s.tide && ['shell','mushroom'].includes(k) && s.tickets>=costs.express;
+  const canPack=s=>s.scene==='port' && s.route==='crew' && s.fog && !s.tide && !s.escort &&
+    s.pantry.shoot>0 && s.pantry.shell===0;
+  const canLight=(s,side)=>s.planet==='sun' && s.scene==='field' && !s.harvested && (side==='fruit'||side==='nursery'&&!s.seed);
+  function watch(s){
+    if(!R.canSail(s,'sun'))return null;
+    // Regulars only know the original three dishes. At the window they
+    // refill the ingredient they used, even on the last available unit.
+    const id=s.pier&&canSell(s,'rice')?'rice':['bun','kebab'].filter(k=>canSell(s,k))
+      .sort((a,b)=>quote(s,b).value-quote(s,a).value)[0];
+    if(!id)return null;
+    const source=id==='kebab'?'shell':'mushroom';
+    return {...quote(s,id,source),source};
+  }
+  // A repeat order reuses the one-night rules for every delivery and price.
+  // Never spend fruit, advance beyond a possible ending or charge for restocking.
+  function schedule(s,id,source){
+    if(!s.sun || !['bun','kebab','rice'].includes(id) || !['mushroom','shell'].includes(source))return null;
+    const entries=[];
+    let next=s;
+    const ready=t=>Object.keys(feast).some(k=>canFeast(t,k));
+    while(entries.length<3 && !ready(next) && canSell(next,id)){
+      const sold=step(next,'sell',[id,source,next.nights].join('/'));
+      const log={...sold.receipt,scheduled:true};
+      entries.push(log);
+      next={...sold,logs:[log,...sold.logs.slice(1)]};
+    }
+    if(entries.length<2)return null;
+    const value=next.tickets-s.tickets, count=entries.length;
+    const end=ready(next)?'已可开宴':!canSell(next,id)?'下一晚缺料':'已排满三晚';
+    return {entries,value,count,end,next:{...next,receipt:{reason:'schedule',count,value,end}}};
+  }
+  // All invalid activity yields the input by identity, including duplicate night confirmations.
+  function step(s,action,arg) {
+    if(s.scene==='complete' && action==='continue') return {...s,scene:'port',receipt:null};
+    if(s.scene==='port'){
+      if(action==='delegate'){
+        const shift=watch(s);
+        if(!shift)return s;
+        return {...R.step(s,'sail','sun'),shift};
+      }
+      if(action==='review'&&s.ending) return {...s,scene:'complete'};
+      if(action==='pack' && canPack(s)) return {...s,pantry:delta(s.pantry,{shoot:1},-1),escort:true,tickets:s.tickets+2,
+        earned:s.earned+2,receipt:{reason:'pack'}};
+      if(action==='build' && canBuild(s,arg)) return {...s,[arg]:true,tickets:s.tickets-plansCost(s),
+        spent:s.spent+plansCost(s),firstShop:s.firstShop||arg,receipt:{reason:'build',key:arg}};
+      if(action==='buy' && canBuy(s,arg)) return {...s,tickets:s.tickets-costs.express,spent:s.spent+costs.express,
+        pantry:delta(s.pantry,{[arg]:1}),receipt:{reason:'buy',key:arg}};
+      if(action==='schedule' && typeof arg==='string'){
+        const [id,source,n]=arg.split('/');
+        return String(s.nights)===n ? schedule(s,id,source)?.next||s : s;
+      }
+      if(action==='sell' && typeof arg==='string'){
+        const [id,source,n]=arg.split('/');
+        if(String(s.nights)!==n || !canSell(s,id) || !(source==='mushroom'||source==='shell'&&s.tide)) return s;
+        const q=quote(s,id,source),nights=s.nights+1;
+        const record={reason:'sale',...q,night:nights,balance:s.tickets+q.value,crowd:crowd(s).name};
+        return {...s,nights,source,pantry:q.after,tickets:record.balance,earned:s.earned+q.value,
+          served:{...s.served,[id]:(s.served[id]||0)+1},logs:[record,...s.logs].slice(0,6),receipt:record};
+      }
+      if(action==='feast' && canFeast(s,arg)){
+        const cost=costs.banquet;
+        const ending={key:arg,nights:s.nights,trips:s.trips,losses:s.losses,withdrawals:s.withdrawals,
+          earned:s.earned,tickets:s.tickets-cost,served:{...s.served},seed:s.seed};
+        return {...s,scene:'complete',ending,tickets:ending.tickets,spent:s.spent+cost,
+          pantry:delta(delta(s.pantry,feast[arg].cost,-1),{mushroom:1,shell:1}),receipt:{reason:'feast',key:arg}};
+      }
+    }
+    if (s.scene==='field' && s.planet==='sun') {
+      if(action==='mirror' && canLight(s,arg) && s.mirror!==arg) return {...s,mirror:arg};
+      if(action==='harvest' && canLight(s,arg) && s.mirror===arg)
+        return {...s,harvested:true,bag:delta(s.bag,{orange:arg==='fruit'?3:1})};
+      if(action!=='bank') return s;
+      if(s.shift&&s.harvested){
+        const {id,source}=s.shift;
+        const service=step({...s,scene:'port'},'sell',[id,source,s.nights].join('/'));
+        const log={...service.receipt,staff:true};
+        const docked=R.step({...service,logs:[log,...s.logs].slice(0,6),scene:'field'},'bank');
+        return {...docked,receipt:{...docked.receipt,staff:log}};
+      }
+    }
+    return R.step(s,action,arg);
+  }
+  // Reminders point at a meaningful change the player can still make.
+  function aim(s) {
+    if(s.ending) return Object.keys(s.served).length===6 ? '夜市六味已齐，店里挂上了星灯。' : '自由经营 · 收齐六味，挂上星灯';
+    if(s.scene==='port'&&R.ready(s))return !s.route?'回灶台选第一锅，确认后才扣料。':'已够料，回常客订单做'+R.dishes[R.orders(s)[0]].name+'。';
+    if(!s.fog) return !s.route?'带回 2 份雾菇，决定第一锅给谁。':'采下 2 份云笋，给阿禾煮一碗羹。';
+    if(!s.tide) return s.escort?'船员护送，带回 2 份盐贝给小满。':
+      s.route==='crew'?'一份笋留给小满，或送给夜班船员。':'到潮星取 2 份盐贝，招待小满。';
+    if(!s.firstShop) return s.tickets<costs.first?'攒够 6 券扩店，给第三桌腾地方。':'选一项扩建，开通暖星航线。';
+    if(!s.sun) return s.pantry.orange?'用 1 只暖橙做暖橙冻，招待园丁阿晴。':'到暖星分配日光，把暖橙带回来。';
+    if(Object.keys(feast).some(k=>canFeast(s,k))) return '食材和餐券都齐了，可以摆归航宴！';
+    if(!s.pantry.orange) return s.seed?'下次结果还有 '+(nextFruit(s)?1:2)+' 晚，也可以去暖星现摘。':'去暖星摘橙，给归航宴留一只。';
+    if(s.tickets<costs.banquet) return '再赚 '+(costs.banquet-s.tickets)+' 券，给归航宴留够食材。';
+    return '查看归航宴菜单，买齐或等船送来缺的食材。';
+  }
+  const api={...R,menu,plans,feast,costs,crowds,crowd,gap,quote,canSell,canFeast,canBuild,plansCost,canBuy,
+    watch,schedule,canPack,canLight,available,delivery,nextFruit,step,aim};
+  if(typeof module!=='undefined' && module.exports) module.exports=api; else root.KitchenRules=api;
+})(globalThis);
+
+</script>
+  <script>
+/* A tile is a square in world space. Heights are in tile units.
+   The same walk mask is used for ground clicks, keys and automatic walking. */
+(function (root) {
+  'use strict';
+  const R=typeof module!=='undefined' && module.exports ? require('./rules.js') : root.KitchenRules;
+  const key = (x, y) => x + ',' + y;
+  const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const tileAt = (map, p) => map.tiles.get(key(p[0], p[1]));
+  function build(s) {
+    const home = s.scene === 'port' || s.scene === 'complete';
+    const tiles = new Map(), points = {};
+    function put(x, y, z, zone, block = '') {
+      tiles.set(key(x, y), { x, y, z, zone, block });
+    }
+    function pad(x, y, r, h, zone) {
+      for (let i = x - r; i <= x + r; i++) {
+        for (let j = y - r; j <= y + r; j++) put(i, j, h, zone);
+      }
+    }
+    function poi(id, x, y, dx, dy) {
+      points[id] = { x, y, front: [x + dx, y + dy] };
+    }
+    function block(x, y, why) {
+      const tile = tiles.get(key(x, y));
+      if (tile) tile.block = why;
+    }
+    if (home) {
+      for (let x = -3; x <= 4; x++) {
+        for (let y = -4; y <= 3; y++) {
+          if ((x === -3 && y === -4) || (x === 4 && y === 3)) continue;
+          put(x, y, 0, 'cafe');
+        }
+      }
+      pad(-5, 3, 1, 0, 'dock');
+      poi('dock', -5, 3, 1, 0);
+      poi('stove', -2, -1, 1, 0);
+      poi('fogSeat', 1, -3, 0, 1);
+      poi('tideSeat', 3, 0, 0, 1);
+      if (s.firstShop) {
+        poi('sunSeat', 0, 2, 0, -1);
+        block(0,2,'sunSeat'); block(1,2,'sunSeat');
+      }
+      for (const y of [-3, -2, -1, 0, 1]) block(-3, y, 'stove');
+      for (const y of [-2, -1, 0]) block(-2, y, 'stove');
+      for (const [x, y] of [[1, -3], [2, -3], [3, 0], [4, 0], [3, -4]]) {
+        block(x, y, y < -1 ? 'fogSeat' : 'tideSeat');
+      }
+      for (const x of [-6, -5]) block(x, 3, 'dock');
+      return { home, tiles, points, start: [0, 1] };
+    }
+
+    if(s.planet==='sun') {
+      // One movable mirror at the fork. The unlit bed stays reachable for inspection.
+      pad(-5,5,1,0,'dock');
+      for(let x=-3; x<=0;x++) put(x,5,0,'walk');
+      for(let y=4;y>=1;y--) put(0,y,(5-y)*.09,'walk');
+      pad(0,0,1,.36,'prism');
+      for(let i=2;i<=4;i++){
+        put(-i,0,.36,'sunwalk'); put(i,0,.36,'sunwalk');
+        put(-5,-i+1,.36+i*.09,'sunwalk');put(5,-i+1,.36+i*.09,'sunwalk');
+      }
+      put(-5,0,.36,'sunwalk');put(5,0,.36,'sunwalk');
+      pad(-5,-5,1,.81,'nursery'); pad(5,-5,1,.81,'orchard');
+      poi('dock',-6,5,2,0); poi('mirror',0,0,0,1);
+      poi('fruit',5,-5,0,1); poi('nursery',-5,-5,0,1);
+      for(const [id,{x,y}] of Object.entries(points)) block(x,y,id);
+      // Walk around the plinth.
+      return {home,tiles,points,start:[-4,5]};
+    }
+    // Lower road. The fence covers all three tiles across the guard platform.
+    pad(-5, 5, 1, 0, 'dock');
+    for (let x = -3; x <= 5; x++) put(x, 5, 0, 'walk');
+    pad(1, 5, 1, 0, 'outer');
+    put(4, 5, 0.06, 'walk');
+    put(5, 5, 0.12, 'walk');
+    put(5, 4, 0.18, 'walk');
+    pad(5, 2, 1, 0.24, 'guard');
+    for (let y = 0; y >= -3; y--) put(5, y, 0.36 - y * 0.12, 'walk');
+    pad(5, -5, 1, 0.84, 'inner');
+    poi('dock', -6, 5, 2, 0);
+    poi('outer', 1, 5, -1, 0);
+    poi('guard', 5, 2, 0, 1);
+    poi('inner', 5, -5, 0, 1);
+    block(-6, 5, 'dock');
+    if (!R.visiting(s)) {
+      if (!s.outer) block(1, 5, 'outer');
+      if (!s.inner) block(5, -5, 'inner');
+      if (!s.won) for (let x = 4; x <= 6; x++) block(x, 2, 'guard');
+    }
+
+    if (s.planet === 'fog') {
+      // Upper road. Neither end (including the inner side) opens before crossing.
+      for (let y = 3; y >= -5; y--) put(-5, y, (4 - y) * 0.09, 'fogwalk');
+      for (let x = -4; x <= 3; x++) put(x, -5, 0.84, 'fogwalk');
+      pad(-5, 0, 1, 0.36, 'gate');
+      pad(-2, -5, 1, 0.84, 'grove');
+      poi('gate', -5, 0, 0, 1);
+      poi('grove', -2, -5, -1, 0);
+      if (!s.crossed) {
+        for (const t of tiles.values()) {
+          if ((t.zone === 'fogwalk' || t.zone === 'gate' || t.zone === 'grove') && t.y <= 0) {
+            t.block = 'gate';
+          }
+        }
+      }
+      if (!s.gathered && s.crossed) block(-2, -5, 'grove');
+    }
+    return { home, tiles, points, start: [-4, 5] };
+  }
+  function path(map, from, to) {
+    const start = tileAt(map, from), end = tileAt(map, to);
+    if (!start || !end || end.block) return null;
+    const queue = [start], previous = new Map([[start, null]]);
+    for (let i = 0; i < queue.length; i++) {
+      const curr = queue[i];
+      if (curr === end) {
+        const result = [];
+        for (let p = end; p !== start; p = previous.get(p)) result.push([p.x, p.y]);
+        return result.reverse();
+      }
+      for (const [dx, dy] of directions) {
+        const next = map.tiles.get(key(curr.x + dx, curr.y + dy));
+        if (!next || next.block || previous.has(next)) continue;
+        previous.set(next, curr);
+        queue.push(next);
+      }
+    }
+    return null;
+  }
+  const api = { key, tileAt, build, path };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KitchenMap = api;
+})(globalThis);
+
+</script>
+  <script>
+/* Greybox meshes. x/y are ground coordinates, z is elevation. */
+(function (root) {
+  'use strict';
+  const cream = '#eef3f1', white = '#fff9ee', steel = '#88a0b4', navy = '#394e64';
+  const amber = '#ffb856', mint = '#64e0c5', lilac = '#b29af3', red = '#f97e70';
+  const shades = new Map();
+  function shade(hex, amount) {
+    const key = hex + amount;
+    if (!shades.has(key)) {
+      const n = parseInt(hex.slice(1), 16);
+      const part = shift => Math.min(255, Math.round(((n >> shift) & 255) * amount));
+      shades.set(key, 'rgb(' + part(16) + ',' + part(8) + ',' + part(0) + ')');
+    }
+    return shades.get(key);
+  }
+  class Kit {
+    constructor(ctx) { this.ctx = ctx; }
+    camera(u, mid, center = 520) { this.u = u; this.mid = mid; this.center = center; }
+    p(x, y, z = 0) { return [this.center + (x - y) * this.u, this.mid + (x + y) * this.u * 0.51 - z * this.u * 1.14]; }
+    poly(points, fill, edge, lw = 1) {
+      const c = this.ctx;
+      c.beginPath();
+      c.moveTo(...points[0]);
+      for (let i = 1; i < points.length; i++) c.lineTo(...points[i]);
+      c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (edge) { c.lineWidth = lw; c.strokeStyle = edge; c.stroke(); }
+    }
+    line(a, b, color, lw = 1) {
+      const c = this.ctx;
+      c.strokeStyle = color;
+      c.lineWidth = lw;
+      c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+    }
+    rect(x, y, z, dx, dy, fill, edge, lw) {
+      const a = dx / 2, b = dy / 2;
+      this.poly([this.p(x-a,y-b,z), this.p(x+a,y-b,z), this.p(x+a,y+b,z), this.p(x-a,y+b,z)],fill,edge,lw);
+    }
+    box(x, y, z, w, d, h, color, edge = '#172c412b') {
+      const a = w / 2, b = d / 2;
+      const bl = this.p(x-a,y+b,z), br = this.p(x+a,y-b,z), bf = this.p(x+a,y+b,z);
+      const pl = this.p(x-a,y+b,z+h), pr = this.p(x+a,y-b,z+h), pf = this.p(x+a,y+b,z+h);
+      const pb = this.p(x-a,y-b,z+h);
+      this.poly([bl, bf, pf, pl], shade(color,.79), edge);
+      this.poly([bf, br, pr, pf], shade(color,.59), edge);
+      this.poly([pl,pb,pr,pf], color, edge);
+      if (h > .1) {
+        this.line(pl, pf, '#ffffff3d', .9);
+        this.line(pf, pr, '#ffffff33', .9);
+      }
+    }
+    oval(x, y, z, r, fill, stroke, width = 1, aspect = .49) {
+      const c = this.ctx;
+      c.beginPath(); c.ellipse(...this.p(x,y,z), r * this.u, r * this.u * aspect, 0, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+    }
+    shadow(x, y, z, r = .84) { this.oval(x,y,z,r,'#1826343a'); }
+    spark(x,y,z,col,size=5) {
+      const [a,b] = this.p(x,y,z), c = this.ctx;
+      c.fillStyle=col;
+      this.poly([[a,b-size],[a+size*.25,b-size*.24],[a+size,b],[a+size*.25,b+size*.24],
+        [a,b+size],[a-size*.25,b+size*.24],[a-size,b],[a-size*.25,b-size*.24]],col);
+    }
+    person(x, y, z, t, { walk = 0, guest, flip = false, exhausted = false, ring = true } = {}) {
+      const accent = guest || amber, tint = guest ? '#d8e4ef' : white;
+      const dir = flip ? -1 : 1, bob = walk ? Math.sin(walk * 2) * .053 : .018 * Math.sin(t * 2.4);
+      this.shadow(x,y,z,.72);
+      if (ring) {
+        this.oval(x,y,z+.01,.9,'#ffedab1a','#ffdf8f',2.6);
+        this.oval(x,y,z+.02,.98,null,'#ffefbe80');
+      }
+      const b = (ox,oy,oz,w,d,h,col) => this.box(x+ox*dir, y+oy*dir, z+oz, w,d,h,col);
+      const foot = walk ? .14 * Math.sin(walk) : 0;
+      b(-.17,-foot,0,.22,.32,.21,navy);
+      b(.17,foot,0,.22,.32,.21,navy);
+      z += bob - (exhausted ? .21 : 0);
+      b(0,-.25,.27,.38,.26,.43,accent);
+      b(0,0,.2,.51,.41,.55,tint);
+      b(0,0,.35,.54,.44,.21,accent);
+      b(-.34,foot*.68,.31,.16,.23,.33,tint);
+      b(.34,-foot*.68,.31,.16,.23,.33,tint);
+      b(0,0,.72,.73,.67,.59,tint);
+      b(0,0,.84,.76,.71,.33,'#243f54');
+      b(0,.005,1.24,.76,.7,.13,accent);
+      b(0,.04,1.37,.47,.4,.08,accent);
+      if (dir === 1) {
+        b(-.14,.36,.98,.15,.02,.091,'#ade9f7');
+        b(.105,.36,.98,.085,.02,.091,'#ade9f7');
+      } else {
+        b(-.39,.085,.98,.02,.17,.08,'#ade9f7');
+      }
+      if (ring) {
+        const [a,h] = this.p(x,y,z+1.68+.05*Math.sin(t*3));
+        this.poly([[a-8,h-9],[a+8,h-9],[a,h+1]],'#ffd27f','#563912',1.3);
+      }
+    }
+    ship(x,y,z,t) {
+      this.shadow(x,y,z,1.53);
+      const a = z+.13+.035*Math.sin(t*2);
+      for (const k of [-1,1]) {
+        this.box(x-.13,y+.65*k,a,1.35,.29,.28,navy);
+        this.box(x-.62,y+.65*k,a+.27,.42,.28,.2,amber);
+        this.box(x+.37,y+.65*k,a+.105,.35,.32,.1,mint);
+      }
+      this.box(x,y,a,1.66,1,.5,cream);
+      this.box(x+.93,y,a+.13,.38,.68,.28,white);
+      this.box(x-.1,y,a+.5,.94,.8,.36,steel);
+      this.box(x+.16,y,a+.58,.6,.86,.27,'#36596d');
+      this.box(x-.1,y,a+.86,.82,.73,.09,cream);
+      this.box(x-.97,y,a+.12,.32,.7,.46,navy);
+      this.box(x-.79,y,a+.5,.26,.33,.55,amber);
+      this.box(x-.54,y+.51,a+.09,.29,.036,.35,amber);
+      this.box(x+.18,y+.51,a+.23,.46,.036,.08,'#78b3ca');
+    }
+    pod(x,y,z,t,angry=false, broken=false) {
+      const tone = angry ? red : amber;
+      this.shadow(x,y,z,.95);
+      if (broken) {
+        this.box(x,y,z,.72,.7,.17,steel);
+        this.box(x,y,z+.16,.57,.48,.04,mint);
+        return;
+      }
+      const a = z+.22+.065*Math.sin(t*3);
+      // Paint the far claw before the body. Each band is a separate slab.
+      this.box(x-.69,y,a+.06,.28,.52,.15,tone);
+      this.box(x-.69,y,a+.21,.28,.52,.42,steel);
+      this.box(x,y,a,.69,.69,.20,navy);
+      this.box(x,y,a+.20,1.04,1.04,.19,'#657990');
+      this.box(x,y,a+.39,1.04,1.04,.32,'#223548');
+      this.box(x,y,a+.71,1.07,1.07,.18,'#849bad');
+      this.box(x,y,a+.89,.71,.71,.125,'#a8b9c4');
+      this.box(x,y,a+1.015,.23,.23,.08,tone);
+      for (const dist of [.22,.38]) {
+        this.line(this.p(x+dist-.15,y+.526,a+.55),this.p(x+dist,y+.526,a+.55),tone,this.u*.105);
+        this.line(this.p(x+.526,y+dist-.15,a+.55),this.p(x+.526,y+dist,a+.55),tone,this.u*.105);
+      }
+      this.box(x+.69,y,a+.06,.28,.52,.15,tone);
+      this.box(x+.69,y,a+.21,.28,.52,.42,steel);
+    }
+    mushroom(x,y,z,t) {
+      this.shadow(x,y,z,.91);
+      const cap = (a,b,r) => {
+        this.box(a,b,z,r*.49,r*.45,r*.79,white);
+        this.box(a,b,z+.62*r,r*.95,r*.99,r*.31,lilac);
+        this.box(a,b,z+.9*r,r*.7,r*.69,r*.19,'#c8b1ff');
+        this.rect(a-.09*r,b+.08*r,z+1.10*r,.18*r,.18*r,cream);
+      };
+      cap(x-.17,y-.11,.95);
+      cap(x+.4,y+.25,.55);
+      this.spark(x+.42,y-.42,z+1.15,'#fff3b5',5+Math.sin(t*3)*2);
+    }
+    shoots(x,y,z,t) {
+      this.shadow(x,y,z,1.01);
+      for (const [dx,dy,h] of [[-.27,-.12,1.2],[.31,0,.88],[-.04,.37,.62]]) {
+        this.box(x+dx,y+dy,z,.37,.35,h*.5,'#52b6a9');
+        this.box(x+dx,y+dy,z+h*.46,.29,.31,h*.41,mint);
+        this.box(x+dx,y+dy,z+h*.84,.19,.2,h*.29,'#d4f49d');
+      }
+      this.spark(x+.36,y-.23,z+1.24,'#ffffff',5+Math.sin(t*3)*2);
+    }
+    shell(x,y,z,t) {
+      this.shadow(x,y,z,1.03);
+      const hinge=this.p(x-.20,y-.20,z+.17);
+      for(let i=0;i<7;i++) {
+        const fan=j=>{
+          const a=(j/7-.5)*2.44, dx=Math.sin(a)*.57;
+          return this.p(x-.20+dx,y-.20-dx,z+.30+Math.cos(a)*.86);
+        };
+        this.poly([hinge,fan(i),fan(i+1)],i%2===0?'#9edfff':'#72b8ec','#e6fbff',1.45);
+      }
+      this.oval(x+.05,y+.05,z+.12,.83,'#579ccc');
+      this.oval(x+.05,y+.05,z+.24,.78,'#b8e5ff','#f6fcff',1.5);
+      this.oval(x+.05,y+.05,z+.30,.48,'#80b6d1');
+      this.oval(x+.05,y+.05,z+.46,.27,white,null,1,1);
+      this.spark(x+.38,y-.39,z+1.15,'#ffffff',5+Math.sin(t*3)*2);
+    }
+    gate(x,y,z,t,open) {
+      for (const k of [-1,1]) {
+        this.box(x+.93*k,y,z,.39,.51,1.39,steel);
+        this.box(x+.93*k,y,z+1.13,.43,.55,.2,open?mint:red);
+        this.box(x+.93*k,y,z+1.39,.52,.6,.15,cream);
+      }
+      if (!open) {
+        this.box(x,y,z+.48,1.8,.15,.4,'#f29380');
+        for (const k of [-1,0,1]) this.box(x+.54*k,y,z+.49,.24,.17,.4,white);
+        this.line(this.p(x-.84,y,z+.19),this.p(x+.84,y,z+.19),'#ff8667',2.7);
+      } else {
+        this.rect(x,y,z+.01,1.4,.54,'#4fa89e');
+        this.rect(x,y,z+.012,1.38,.09,'#caffef');
+      }
+    }
+    stove(x,y,z,t,ready) {
+      for (const k of [-1,0,1]) {
+        this.box(x,y+k,z,.82,.98,.68,steel);
+        this.box(x,y+k,z+.68,.96,1,.13,white);
+        this.box(x+.44,y+k,z+.25,.06,.67,.26,navy);
+      }
+      this.box(x,y,z+.81,.78,.76,.09,ready?amber:navy);
+      this.box(x,y,z+.9,.63,.62,.37,'#9cb0c1');
+      this.box(x,y,z+1.27,.73,.7,.07,cream);
+      this.box(x,y,z+1.34,.22,.22,.09,navy);
+      this.box(x,y+1,z+.81,.47,.57,.06,'#e1ba80');
+      this.box(x,y-1,z+.81,.42,.49,.37,'#8cacbd');
+      for (let i=0;i<3;i++) {
+        const age=(t*.48+i/3)%1;
+        this.oval(x+.12*Math.sin(3*t+i),y,z+1.43+age*.81,.072+age*.12,
+          'rgba(224,244,255,'+(1-age)*.54+')',null,0,1.2);
+      }
+    }
+    table(x,y,z,t,served,guest) {
+      this.shadow(x,y,z,1.08);
+      this.box(x,y,z,.38,.38,.56,navy);
+      this.box(x,y,z+.56,1.17,1.14,.13,cream);
+      this.rect(x-.06,y+.05,z+.70,.78,.69,served?'#f7ca84':'#9eb7c5');
+      this.box(x+.98,y,z,.58,.67,.37,steel);
+      this.box(x+.98,y,z+.37,.66,.71,.11,guest);
+      if (served) {
+        this.person(x+1.03,y,z+.38,t,{guest,ring:false,flip:true});
+        this.oval(x,y,z+.7,.42,navy);
+        this.oval(x,y,z+.81,.4,white);
+        this.oval(x,y,z+.82,.32,amber);
+        this.spark(x-.14,y-.24,z+1.1,'#fff9b7',4+Math.sin(t*3));
+      } else {
+        this.box(x+.02,y-.05,z+.7,.29,.24,.12,cream);
+        this.box(x+.02,y-.05,z+.82,.27,.24,.09,guest);
+      }
+    }
+  }
+  root.GreyKit = Kit;
+})(globalThis);
+
+</script>
+  <script>
+/* Additions to the isometric kit. All structures share the world camera. */
+(function(root){
+ const proto=root.GreyKit.prototype, PI=Math.PI;
+ proto.planet=function(x,y,r,c1,c2,rings=true){
+   const c=this.ctx;
+   c.save();c.translate(x,y);c.rotate(-.32);
+   function disc(rad,fill){c.beginPath();c.arc(0,0,rad,0,2*PI);c.fillStyle=fill;c.fill()}
+   let halo=c.createRadialGradient(0,0,r*.68,0,0,2*r);
+   halo.addColorStop(0,c1+'60');halo.addColorStop(1,c1+'00');disc(2*r,halo);
+   const ring=(a,b)=>{c.beginPath();c.ellipse(0,0,r*1.62,r*.3,0,a,b);c.strokeStyle=c1+'97';c.lineWidth=r*.065;c.stroke();
+     c.beginPath();c.ellipse(0,0,r*1.88,r*.36,0,a,b);c.strokeStyle=c1+'73';c.lineWidth=1.3;c.stroke();};
+   if(rings)ring(PI,PI*2);
+   let g=c.createRadialGradient(-r*.52,-r*.74,r*.03,0,0,r*1.45);
+   g.addColorStop(0,c1);g.addColorStop(.72,c2);g.addColorStop(1,'#243453');
+   disc(r,g);
+   c.save();c.clip();
+   for(let i=0;i<8;i++){
+     c.fillStyle='#f3e6ec22';c.fillRect(-r+i%3*r*.32,(i*i*7%13/7-.92)*r,r*(1.38+Math.sin(i)),r*(.04+i%3*.02));
+   }
+   c.restore();
+   if(rings)ring(0,PI);
+   c.restore();
+ };
+ proto.arch=function(s){
+   const b=(...args)=>this.box(...args),c=this.ctx;
+   const walnut='#885950', shell='#ffdb9d';
+   // Brass window mullions against a blue-black panorama.
+   b(-3.39,-.54,0,.24,6.02,1.89,'#61748b');
+   b(-3.35,-.54,1.89,.34,6.04,.13,walnut);
+   b(.97,-4.34,0,6.98,.22,2,'#7f8fa1');
+   b(.97,-4.34,2,7,.31,.12,walnut);
+   b(.9,-4.17,.53,6.68,.13,1.38,'#203956');
+   for(let i=0;i<52;i++){
+     const x=-2.27+((i*17)%53)*.12;
+     this.spark(x,-4.079,.65+((i*19)%31)*.038,'#bfe3ff',i%7===0?3:1.3);
+   }
+   for(let i=-2;i<=4;i++)b(i-.01,-4.08,.48,.092,.09,1.46,'#bb9284');
+   b(.89,-4,.47,6.7,.28,.095,'#dfa578');
+   b(.89,-4.08,1.91,6.68,.08,.054,shell);
+   // Hanging order slips, mugs and condiments.
+   for(let i=0;i<12;i++) {
+     b(-3.18,1.95-i*.44,1.14+(i%2)*.09,.04,.41,.65,i%2?'#e78a68':'#f6cf9d');
+     b(-3.15,1.95-i*.44,1.62+(i%2)*.09,.035,.16,.055,walnut);
+   }
+   b(-3.055,-1,0,.62,4.58,.75,walnut);
+   b(-3.04,-1,.75,.72,4.58,.1,'#ffcf9f');
+   for(let i=0;i<4;i++) {
+     b(-3,-2.91+i*.32,.85,.22,.21,.36,i%2?'#c15f57':'#7ecac1');
+     b(-3,-2.91+i*.32,1.21,.16,.16,.075,shell);
+   }
+   for(const i of [0,.34,.68])b(-3,.97-i,.85,.23,.22,.12+i*.2,'#fff2d9');
+   // Warm aisle lighting.
+   for(let i=0;i<=6;i++){
+     b(i-1.88,-4,.61,.15,.13,.28,'#f7b56e');
+     this.spark(i-1.88,-3.87,.85,'#fff7ad',4);
+   }
+   for(const [x,y] of [[-3.33,2.38],[-2.52,-4.2],[4.16,-4.23]]){
+     b(x,y,0,.19,.19,2.05,walnut);
+     b(x,y,1.73,.36,.36,.56,'#ffae64');b(x,y,2.29,.41,.41,.09,'#ac5960');
+     this.spark(x+.14,y+.19,2,'#fff4b2',8);
+   }
+   // Permanent upgrades are visible on the floor, not just in the balance.
+   if(s.tide){this.rect(-.5,2,.01,2.75,1.95,'#e0a687','#b84f4c',2)}
+   if(s.window){
+     for(let i=0;i<8;i++){
+       b(-2.95,-2.1+i*.4,2,.91,.4,.17,i%2?'#f38061':'#ffe7b6');
+       b(-2.5,-2.1+i*.4,1.81,.1,.4,.26,i%2?'#ea785f':'#ffe0a6');
+     }
+   }
+   if(s.pier){
+     for(let j=0;j<2;j++){
+       const x=-2.81+j*1.03;
+       b(x,4.23,-.52,1,1.12,.43,'#7996a7');
+       b(x,4.23,-.09,.76,.75,.64,j?'#56b9bf':'#aa8fd7');
+       b(x,4.23,.55,.79,.78,.07,shell);b(x,4.23,.62,.67,.18,.04,'#e39963');
+     }
+   }
+   if(s.seed)this.orangeTree(3.59,-3.8,.19,0,true);
+   else {
+     b(3.59,-3.8,0,.64,.63,.59,'#d88d68');
+     b(3.59,-3.8,.58,.46,.46,.74,'#65ad8e');
+     b(3.48,-3.6,.72,.25,.32,.47,'#a3da9d');
+   }
+   if(Object.keys(s.served).length===6){
+     this.spark(3.59,-3.6,2.2,'#ffda84',24);this.spark(3.59,-3.6,2.2,'#fff6cc',16);
+   }
+   if(s.ending){
+     // The permanent night-shift sign.
+     for(let i=0;i<12;i++)b(4.42,-3.4+i*.55,-.4,.17,.42,.17,i%3===0?'#ffb567':'#93f3d4');
+   }
+ };
+ proto.orangeTree=function(x,y,z,t,ripe){
+   this.box(x,y,z,.73,.69,.48,'#c17d61');this.box(x,y,z+.48,.82,.79,.09,'#ffcf86');
+   this.box(x,y,z+.57,.24,.26,.72,'#865548');
+   for(const [i,j,h,a] of [[0,0,1.33,.9],[.36,0,1.1,.65],[0,.38,1.18,.65]]){
+     this.box(x+i,y+j,z+h,a,a,a*.73,i?'#80b67c':j?'#a1ca73':'#63ba91');
+   }
+   if(ripe)for(const [i,j,h] of [[.46,.35,1.57],[.18,.71,1.39],[.69,-.1,1.21],[-.32,.46,1.67]]){
+     this.box(x+i,y+j,z+h,.22,.2,.24,'#ff9e38');
+     this.spark(x+i,y+j,z+h+.23,'#fff19d',3+Math.sin(t*2));
+   }
+ };
+ proto.orchard=function(s){
+   for(const side of [-1,1]){
+     const active=side===1?s.mirror==='fruit':s.mirror==='nursery';
+     const col=active?'#ffe078':'#b68388';
+     const guides=[[side,0,.37],[side*5,0,.37],[side*5,-4,.83]];
+     for(const [a,b] of [[0,1],[1,2]])this.line(this.p(...guides[a]),this.p(...guides[b]),col,6);
+     for(let i=0;i<3;i++){
+       this.box(side*5+(i-1),-6,.82,.82,.68,.34,'#b97759');
+       if(side===1)this.orangeTree(side*5+i-1,-6,1.13,i,active&&!s.harvested);
+       else this.shoots(side*5+i-1,-6,1.2,i);
+     }
+     if(active&&!s.harvested){
+       const c=this.ctx;c.save();c.shadowBlur=16;c.shadowColor='#ffe08b';
+       this.line(this.p(0,0,1.87),this.p(side*5,-5,2.5),'#ffd882ae',6);
+       this.line(this.p(0,0,1.87),this.p(side*5,-5,2.5),'#fff8cd',2);c.restore();
+     }
+   }
+ };
+ proto.mirror=function(x,y,z,t,s){
+   this.box(x,y,z,.88,.88,.28,'#ce9166');
+   this.box(x,y,z+.28,.31,.31,.72,'#61718f');
+   const o=this.p(x,y,z+1.23);
+   const c=this.ctx; c.save();c.translate(...o);c.rotate(s.mirror==='fruit'?.48:s.mirror==='nursery'?-.48:0);
+   c.beginPath();c.ellipse(0,0,22,31,0,0,2*PI);c.fillStyle='#fdd994';c.fill();c.strokeStyle='#864a59';c.lineWidth=3;c.stroke();
+   c.beginPath();c.ellipse(0,0,16,24,0,0,2*PI);c.fillStyle=s.mirror?'#fff4bd':'#94dae0';c.fill(); c.restore();
+   this.spark(x,y,z+1.25,'#fffce4',11+Math.sin(t*3)*3);
+ };
+ proto.reunion=function(s,t){
+   const c=this.ctx;
+   this.person(.5,-1.93,.23,t,{guest:'#a68be2',ring:false});
+   this.person(2.27,-1.93,.23,t,{guest:'#64c8c7',ring:false});
+   this.person(-.85,-.16,.12,t,{ring:false});
+   for(const x of [.05,2.4])for(const y of [-.9,.61])this.box(x,y,0,.24,.24,.63,'#825b4c');
+   this.box(1.25,-.12,.62,3.55,2.36,.18,'#ffe4bc');
+   this.rect(1.25,-.12,.81,3.33,2.13,'#ce655b','#ffd480',3);
+   this.rect(1.25,-.12,.82,3.32,1.04,'#f9aa63');
+   for(let i=0;i<5;i++){
+     const [x,y]=[[.15,-.12],[.45,-.82],[2.05,-.82],[.45,.61],[2.05,.61]][i];
+     this.oval(x,y,.83,.33,'#fff3dc');this.oval(x,y,.87,.24,'#f3a543');
+     this.spark(x,y,.99,'#fffae6',4);
+   }
+   if(s.ending.key==='pot'){
+     for(const [z,r,col] of [[.87,.59,'#33435c'],[1,.66,'#455471'],[1.16,.69,'#ffe3c5'],[1.2,.6,'#f58839']]) this.oval(1.25,-.12,z,r,col);
+     for(let i=0;i<6;i++)this.oval(1.25+Math.sin(i)*.3,-.12+Math.cos(i)*.3,1.22,.123,i%2?'#fffdd4':'#9ed376');
+   }else{
+     for(let i=0;i<3;i++){
+       const x=1.26+Math.sin(i*2.1)*.36,y=-.12+Math.cos(i*2.1)*.36;
+       this.box(x,y,.86,.47,.47,.42,'#ffb24d');
+       this.oval(x,y,1.29,.32,'#fff7a2');this.spark(x,y,1.57,'#fff2a2',10);
+     }
+   }
+   for(let i=0;i<5;i++){const f=(t*.5+i*.25)%1;this.oval(1+Math.sin(i*5)*.32,-.13,1.43+f*1.1,.07+f*.06,'rgba(255,253,211,'+(.62-f*.55)+')',null,0,1.3)}
+   this.person(3.68,-.11,.16,t,{guest:'#fa946a',ring:false,flip:true});
+   this.person(.3,1.65,.13,t,{guest:'#81ceb3',ring:false,flip:true});
+   this.person(2.1,1.65,.13,t,{guest:'#d487a5',ring:false,flip:true});
+   c.save();c.shadowBlur=15;c.shadowColor='#ffe295';
+   for(let i=0;i<13;i++)this.spark(-3.18+i*.59,-3.46,2.19+.34*Math.cos(i*1.04),i%2?'#ffef91':'#fff6cd',5+Math.cos(i*2+t));
+   c.restore();
+ };
+ proto.constellation=function(s,t){
+   const c=this.ctx, stars=[[263,138,'#d8b6ff','雾星'],[494,54,'#85e7e9','潮星'],[780,135,'#ffcc71','暖星']];
+   const edge=[stars[0],[407,121],stars[1],[594,115],stars[2]];
+   c.save();c.shadowBlur=10;c.shadowColor='#ffe198';
+   for(let i=1;i<edge.length;i++)this.line(edge[i-1],edge[i],'#fff1c4',2.4);
+   for(const [x,y] of edge){c.fillStyle='#fff9e4';c.beginPath();c.arc(x,y,4,0,PI*2);c.fill()}
+   for(const [x,y,col,name] of stars){
+     c.save();c.translate(x,y);const d=20+Math.sin(t*2)*2;
+     this.poly([[0,-d],[4,-5],[d,0],[4,5],[0,d],[-4,5],[-d,0],[-4,-5]],col);
+     c.shadowBlur=0;c.fillStyle=col;c.textAlign='center';c.font='bold 22px Microsoft YaHei';c.fillText(name,0,44);c.restore();
+   }
+   c.restore();
+ };
+})(globalThis);
+
+</script>
+  <script>
+(function (root) {
+  'use strict';
+  const R = KitchenRules, M = KitchenMap;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const palette = { sunwalk:'#b98786',prism:'#dda477',orchard:'#eab178',nursery:'#97c6a4',cafe:'#efc698', dock:'#92a6b5', walk:'#8192a2', fogwalk:'#898ca7',
+    outer:'#c2c9d6', inner:'#c2c9d6', guard:'#acb2bc', gate:'#a3a7bc', grove:'#b5c2cb' };
+  const smooth = n => n*n*(3-2*n);
+  const lerp = (a,b,n) => a+(b-a)*n;
+  const sides = { left: [-.23, 2.28], right: [2.28, -.23] };
+
+  class World {
+    constructor(canvas, markers, events) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.k = new GreyKit(this.ctx);
+      this.markers = markers;
+      this.events = events;
+      this.pointer = null;
+      this.particles = [];
+      this.halt = false;
+      this.last = 0;
+      this.time = 0;
+      this.sites = [];
+      this.back = document.createElement('canvas');
+      this.watch = new ResizeObserver(() => this.measure());
+      this.watch.observe(canvas);
+      canvas.addEventListener('click', e => this.click(e));
+      canvas.addEventListener('pointermove', e => this.hover(e));
+      canvas.addEventListener('pointerleave', () => { this.pointer = null; });
+      this.tick = this.tick.bind(this);
+      requestAnimationFrame(this.tick);
+    }
+    get combat() { return this.s.scene === 'battle' || this.s.scene === 'lost'; }
+    get walking() { return !!this.travel; }
+    get swinging() { return !!this.swing; }
+    get busy() { return this.walking || this.swinging; }
+    get position() { return [this.actor.x,this.actor.y]; }
+    measure() {
+      if (!this.s) return;
+      const w = this.width = this.canvas.clientWidth, h = this.height = this.canvas.clientHeight;
+      const dpr = this.ratio = Math.min(2.25,devicePixelRatio || 1);
+      this.canvas.width = this.back.width = Math.round(w*dpr);
+      this.canvas.height = this.back.height = Math.round(h*dpr);
+      this.zoom = Math.min((w-2)/1040,(h-(w<650?39:68))/552);
+      this.dx = (w-1040*this.zoom)/2;
+      this.dy = (h-574*this.zoom)/2 + (w<650 ? 8 : 12);
+      this.rebuild();
+      this.paint();
+    }
+    screen(pair) { return [pair[0]*this.zoom+this.dx,pair[1]*this.zoom+this.dy]; }
+    toWorld(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      return [(e.clientX-rect.left-this.dx)/this.zoom,(e.clientY-rect.top-this.dy)/this.zoom];
+    }
+    configure(s, spawn) {
+      this.s = s;
+      this.map = M.build(s);
+      this.sites=[];
+      this.pointer = null;
+      this.travel = this.swing = null;
+      const here = this.actor && M.tileAt(this.map,this.position);
+      if (spawn || !here || here.block) {
+        const tgt = spawn === 'return' ? this.map.points.dock.front : this.map.start;
+        this.actor = { ...M.tileAt(this.map,tgt) };
+        this.facing = false;
+        this.particles = [];
+      } else this.actor = { ...here };
+      if (!this.width) this.measure();
+      else this.rebuild();
+    }
+    rebuild() {
+      const k = this.k;
+      if (this.combat) k.camera(83,245);
+      else if (this.s.scene==='complete') k.camera(40,373,561);
+      else if (this.map.home) k.camera(46,336,563);
+      else k.camera(35.4,315);
+      const c = this.back.getContext('2d');
+      c.setTransform(this.ratio,0,0,this.ratio,0,0);
+      c.clearRect(0,0,this.width,this.height);
+      this.sky(c);
+      this.setup(c);
+      const bk = new GreyKit(c);
+      bk.camera(k.u,k.mid);
+      if (this.combat) this.arena(bk);
+      else this.ground(bk);
+      this.positionMarkers();
+    }
+    setup(c) {
+      const z = this.ratio*this.zoom;
+      c.setTransform(z,0,0,z,this.dx*this.ratio,this.dy*this.ratio);
+      c.lineJoin='round';
+      c.lineCap='round';
+    }
+    sky(c) {
+      const w=this.width,h=this.height;
+      let seed=87013;
+      const rnd=() => ((seed=(seed*16807)%2147483647)/2147483647);
+      for (let i=0,n=Math.max(78,w*h/3400);i<n;i++) {
+        const x = rnd()*w, y = rnd()*h, r = rnd();
+        c.fillStyle='rgba(208,230,253,'+(.12+r*.53)+')';
+        if (i%19===0) {
+          c.fillRect(x-2.4,y,5,.95); c.fillRect(x,y-2.5,.96,5.5);
+        } else c.fillRect(x,y,Math.max(.8,r*1.85),Math.max(.8,r*1.85));
+      }
+      c.lineWidth=1;
+      for (let i=0;i<3;i++) {
+        c.beginPath();
+        c.ellipse(w*.53,h*.48,w*(.53+i*.045),w*(.214+i*.024),-.26,0,Math.PI*2);
+        c.strokeStyle=i===1?'#91aabc20':'#8ba0b614';
+        c.stroke();
+      }
+      c.save(); this.setup(c);
+      const k=new GreyKit(c); k.camera(36,306);
+      for (let i=0;i<16;i++) {
+        const x=(rnd()-.5)*24,y=(rnd()-.5)*18;
+        c.globalAlpha=.13+rnd()*.2;
+        k.box(x,y,-3.7,.21+rnd()*.65,.23+rnd()*.52,.24+rnd()*.54,'#627b8f');
+      }
+      c.globalAlpha=.82;
+      if (!this.combat) {
+        if(this.map.home){
+          k.planet(900,96,62,'#f5ad96','#754e76');
+          k.planet(107,398,29,'#81cfc6','#346289',false);
+        } else if(this.s.planet==='sun')k.planet(235,148,82,'#ffdb8e','#de7857');
+        else if(this.s.planet==='tide') k.planet(383,153,97,'#8ee2ee','#3967a1');
+        else k.planet(144,117,65,'#dbc7f6','#7964b2');
+      }
+      c.restore();
+    }
+    ground(k) {
+      const s=this.s, map=this.map;
+      const tiles=this.floor=Array.from(map.tiles.values()).sort((a,b)=>a.x+a.y-b.x-b.y);
+      const tint=s.planet==='tide' ? '#64c7df' : s.planet==='fog' ? '#c0acf9' : '#eab775';
+      // Under-frame and visible vertical faces keep the playable top plane readable.
+      for (const t of tiles) {
+        const {x,y,z,zone}=t;
+        if (Math.abs(x*23+y*3)%7===0 && !zone.endsWith('walk')) {
+          k.box(x,y,z-1.03,.71,.67,.58,'#4b6278');
+          k.box(x,y,z-.98,.73,.69,.08,tint);
+        }
+      }
+      for (const t of tiles) {
+        const {x,y,z,zone,block}=t;
+        const road=zone.endsWith('walk');
+        const d=road ? .29 : .57;
+        let col=palette[zone];
+        if (s.planet==='tide' && ['outer','inner'].includes(zone)) col='#b3d4dc';
+        if (block==='gate' && zone!=='gate') col='#778299';
+        if (map.home && zone==='cafe' && (x+y)%2===0) col='#e3b68b';
+        k.box(x,y,z-d,1.003,1.003,d,col,'#21354745');
+        if(map.home&&zone==='cafe'){
+          k.line(k.p(x-.48,y,z+.02),k.p(x+.48,y,z+.02),'#90674550',1.25);
+        }
+        if (road) {
+          const neighbors=M.tileAt(map,[x-1,y])&&M.tileAt(map,[x+1,y]);
+          const line=zone==='fogwalk' ? (s.crossed?'#9af6e1':'#c3b6ea') : '#f4d39a';
+          for (const sign of [-.4,.4]) k.rect(x+(neighbors?0:sign),y+(neighbors?sign:0),z+.008,neighbors ? .95 : .075,neighbors ? .075 : .95,line);
+          k.rect(x,y,z+.01,.15,.15,'#c3d4de');
+        } else {
+          if (!M.tileAt(map,[x+1,y])) {
+            k.line(k.p(x+.46,y-.44,z),k.p(x+.46,y+.44,z),'#f2f6fa98',2.1);
+            if (Math.abs(x+y)%3===1) k.line(k.p(x+.502,y-.22,z-.27),k.p(x+.502,y+.22,z-.27),tint,3);
+          }
+          if (!M.tileAt(map,[x,y+1])) {
+            k.line(k.p(x-.44,y+.46,z),k.p(x+.44,y+.46,z),'#f2f6fa98',2.1);
+            if (Math.abs(x+y)%3===1) k.line(k.p(x-.22,y+.502,z-.27),k.p(x+.22,y+.502,z-.27),tint,3);
+          }
+        }
+      }
+      if (map.home) {
+        k.rect(-2,2.97,.007,2.42,.81,'#7a8e9c');
+        k.rect(-1.04,2.97,.009,.12,.77,'#ffcb78');
+        k.arch(s);
+        for (const x of [1,3]) k.rect(x,x===1?-3:0,.012,2.85,2.12,x===1?'#ba99c5':'#78b8ae');
+      } else if(s.planet==='sun'){
+        k.orchard(s);
+      } else {
+        for (const id of ['outer','inner','grove','guard']) {
+          const pt=map.points[id];
+          if (!pt) continue;
+          const {x,y}=pt,z=M.tileAt(map,[x,y]).z;
+          k.rect(x,y,z+.008,1.78,1.78,id==='guard'?'#937e7e':'#879cae',id==='guard'?'#fad1a3':'#d6e4ea',1.85);
+          if (id!=='guard') {
+            k.box(x+.92,y-.99,z,.53,.5,.48,'#8394a9');
+            k.box(x+.45,y-1.12,z,.32,.38,.26,'#96a6b9');
+          }
+        }
+        if (s.planet==='tide') {
+          // Low, separated tide lines are scenery, never part of the walk mask.
+          for (let i=0;i<6;i++) {
+            const a=-5.3+i*1.05,b=-3.1+i*.23;
+            k.rect(a,b,-.87,.69,3.6-Math.cos(i)*.72,'#5bb1c31f','#75bfd13a',1.4);
+            k.rect(a,b-.24,-.86,.16,.94,'#a0dfee52');
+          }
+          for (let i=0;i<4;i++) k.box(-4.3+i*.82,-3.48,-1,.58,.48,.9+Math.cos(i)*.54,'#476a7f');
+        }
+      }
+    }
+    arena(k) {
+      for (const [x,y,w,top] of [[-1.05,-1.05,1.94,'#a6b5c6'],[1,1,1.4,'#c9d1d4']]) {
+        k.box(x,y,-.4,w,w,.4,top);
+        k.rect(x,y,.01,w-.19,w-.19,null,'#8294a9',2.2);
+      }
+      for (const side of ['left','right']) {
+        const [x,y]=sides[side], danger=R.threat(this.s)===side;
+        const col=danger?'#ffaea2':'#adbecd';
+        k.box(x,y,-.43,1.73,1.73,.43,danger?'#9b5f63':'#6c8198');
+        k.rect(x,y,.01,1.54,1.54,danger?'#cc7266':'#96aab9',col,3);
+        if (danger) {
+          for(let r=-.65;r<=.66;r+=.235) {
+            k.line(k.p(x+r,y-.685,.03),k.p(x+r,y+.685,.03),'#8e443e',7);
+          }
+        } else {
+          k.rect(x,y,.03,.72,.72,null,'#617a8e',5);
+        }
+      }
+      const p1=k.p(-1.05,-1.05,.32);
+      const p2=k.p(...sides[R.threat(this.s)],.12);
+      k.ctx.setLineDash([7,9]); k.line(p1,p2,'#ff9989bd',3.5); k.ctx.setLineDash([]);
+    }
+    setLabels(sites) { this.sites=sites; this.positionMarkers(); }
+    positionMarkers() {
+      if (!this.width) return;
+      const points={};
+      for (const site of this.sites) {
+        const node=this.markers.querySelector('[data-spot="'+site.id+'"]');
+        if (!node) continue;
+        const [a,b]=this.anchorPoint(site.id);
+        const margin=Math.max(8,node.offsetWidth/2+4);
+        const x=Math.max(margin,Math.min(this.width-margin,a));
+        points[site.id]={node,x:x,width:node.offsetWidth};
+        const below=site.id.endsWith('Seat')&&site.id!=='fogSeat'||site.id in sides;
+        // Leave a separate line for the battle guide. A one-pixel inset
+        // absorbs fractional CSS viewport heights rounded by clientHeight.
+        const reserve=site.id in sides || site.id==='sunSeat'?24:1;
+        const small=this.zoom<.29;
+        const top=small && ['dock','inner','fogSeat','grove'].includes(site.id)?30:
+          small && (site.id==='outer'||site.id==='guard')?73:6;
+        node.style.top=below ? Math.min(this.height-node.offsetHeight-reserve,b)+'px' :
+          Math.max(node.offsetHeight+top,b)+'px';
+      }
+      // Separate nearby targets without shrinking their button areas. Retain
+      // the projected positions wherever they already have enough clearance.
+      const rows=this.combat?[['left','right']]:this.map.home?[['dock','stove','fogSeat'],['sunSeat','tideSeat']]:this.s.planet==='sun'?(this.height<222?[['dock','nursery','mirror','fruit']]:[['dock','mirror','fruit']]):
+        [['dock','gate','grove','inner'],['outer','guard']];
+      for(const row of rows) {
+        const items=row.map(id=>points[id]).filter(Boolean);
+        let edge=2;
+        for(const point of items) {
+          point.x=Math.max(point.x,edge+point.width/2);
+          edge=point.x+point.width/2+2;
+        }
+        edge=this.width-2;
+        for(const point of items.reverse()) {
+          point.x=Math.min(point.x,edge-point.width/2);
+          edge=point.x-point.width/2-2;
+        }
+      }
+      for(const p of Object.values(points))p.node.style.left=p.x+'px';
+    }
+    anchorPoint(id) {
+      if (this.combat && sides[id]) return this.screen(this.k.p(...sides[id],-.99));
+      const obj=this.map.points[id];
+      if (!obj) return [-300,-300];
+      const {x,y}=obj;
+      const z=M.tileAt(this.map,[x,y]).z;
+      const lifts={dock:1.41,stove:1.89,fogSeat:1.95,tideSeat:-1.14,guard:1.72,gate:1.94,mirror:2.2,fruit:2.35,nursery:2.35,sunSeat:-1.12,outer:1.46,inner:1.46,grove:1.78};
+      let dx=id.endsWith('Seat') ? .53 : id==='stove' ? -.49 : 0;
+      if (this.width<490 && id==='fogSeat') dx=1.15;
+      return this.screen(this.k.p(x+dx,y,z+(lifts[id]||1.4)));
+    }
+    drawMap() {
+      const {s,map,k,time:t}=this;
+      if (this.pointer && !this.busy && s.scene!=='complete') {
+        const {x,y,z,block}=this.pointer;
+        k.rect(x,y,z+.012,.93,.93,block?'#ff6d653a':'#fff1ba52',block?'#fe9581':'#ffe3a3',1.9);
+      }
+      if (this.travel) {
+        for (const p of this.travel.route) {
+          const tile=M.tileAt(map,p);
+          k.oval(tile.x,tile.y,tile.z+.03,.105,'#fff3c7','#7a6956',1);
+        }
+      }
+      if(s.scene==='complete') {
+        k.ship(-5,3,0,t);
+        k.stove(-2,-1,0,t,false);
+        k.reunion(s,t);
+        k.constellation(s,t);
+        return;
+      }
+      const things=[];
+      for (const [id,p] of Object.entries(map.points)) {
+        const {x,y}=p, z=M.tileAt(map,[x,y]).z;
+        const draw = () => {
+          switch (id) {
+            case 'dock': k.ship(x,y,z,t); break;
+            case 'stove': k.stove(x,y,z,t,R.ready(s)); break;
+            case 'fogSeat': k.table(x,y,z,t,s.fog,'#aa94df'); break;
+            case 'sunSeat': k.table(x,y,z,t,s.sun,'#e47d58'); break;
+            case 'nursery': case 'fruit':
+              if(!s.harvested||id!==s.mirror)k.orangeTree(x,y,z,t,s.mirror===id);
+              break;
+            case 'mirror': k.mirror(x,y,z,t,s);break;
+            case 'tideSeat': k.table(x,y,z,t,s.tide,'#60bfc9'); break;
+            case 'outer': case 'inner':
+              if (!this.finished(id)) s.planet==='fog'?k.mushroom(x,y,z,t):k.shell(x,y,z,t);
+              else k.rect(x,y,z+.015,.38,.38,'#aabbc4');
+              break;
+            case 'gate': k.gate(x,y,z,t,R.pass(s)); break;
+            case 'grove': if (!s.gathered) k.shoots(x,y,z,t); break;
+            case 'guard': k.pod(x,y,z,t,s.outer,s.won||R.visiting(s)); break;
+          }
+        };
+        things.push({depth:x+y,draw});
+      }
+      if(map.home&&s.fog){
+        const guests=['#ff9c80','#70c6ce','#a59cdf','#ffc871'];
+        things.push({depth:1.5,draw:()=>k.person(-2.72,3.62,.05,t,{guest:guests[s.nights%4],ring:false})});
+      }
+      const a=this.actor;
+      things.push({depth:a.x+a.y+.05,draw:()=>k.person(a.x,a.y,a.z,t,{walk:this.travel?t*23:0,flip:this.facing})});
+      things.sort((a,b)=>a.depth-b.depth);
+      things.forEach(o=>o.draw());
+
+      if (s.planet==='fog') {
+        const open=R.pass(s);
+        for (let i=0;i<11;i++) {
+          const f=(i*.192+t*.039)%1;
+          const x=-5.8+f*6.7,y=-4.5+Math.cos(i*4)*.81;
+          k.oval(x,y,1.18+Math.cos(i+t)*.16,.8+(i%4)*.34,open?'#beccf11e':'#e2e4fb58',null,1,.27);
+        }
+      }
+    }
+    drawCombat() {
+      const k=this.k, s=this.s,t=this.time;
+      const side=R.threat(s), a=sides[side], lost=s.scene==='lost';
+      const progress=this.swing?this.swing.elapsed/this.swing.duration:0;
+      const moving=this.swing?this.swing.side:lost?s.step:s.step||null;
+      const b=sides[moving]||[1,1];
+      const base=sides[s.step]||[1,1], f=this.swing?smooth(Math.min(1,progress*1.7)):lost||s.step?1:0;
+      const x=lerp(base[0],b[0],f), y=lerp(base[1],b[1],f);
+      k.pod(-1.05,-1.05,0,t,true);
+      if (this.swing && progress>.35 || lost) {
+        k.oval(...a,.15,1.24,'#f852382a','#ff9185',4);
+        k.line(k.p(-1.05,-1.05,.76),k.p(...a,.52),'#fa816b',6);
+        if (!lost && moving!==side && progress>.63) {
+          k.line(k.p(x,y,.8),k.p(-1.05,-1.05,.87),'#9bffe4',6.4);
+          k.spark(-1,-1,.94,'#fff5ba',22);
+        }
+      } else {
+        k.oval(...a,.16,.86+.08*Math.sin(t*4),null,'#fdaca1',3.3);
+      }
+      k.person(x,y,.05+.37*Math.sin(Math.PI*f),t,{exhausted:lost,ring:!lost});
+      for (let i=0;i<2;i++) {
+        const color=s.hits>i?'#8ff4cf':'#4d6479';
+        k.rect(-1.12+i*.45,-.12,.03,.29,.29,color);
+      }
+    }
+    burst(id, color='#ffe3a1') {
+      if (reduced.matches) return;
+      const p=this.map.points[id];
+      if (!p) return;
+      const tile=M.tileAt(this.map,[p.x,p.y]);
+      const [x,y]=this.k.p(p.x,p.y,tile.z+.86);
+      for (let i=0;i<19;i++) {
+        const a=Math.random()*6.28,r=25+Math.random()*65;
+        this.particles.push({x,y,dx:r*Math.cos(a),dy:Math.sin(a)*r-50,life:.85+Math.random()*.2,color});
+      }
+    }
+    paint() {
+      const c=this.ctx;
+      c.setTransform(1,0,0,1,0,0);
+      c.clearRect(0,0,this.canvas.width,this.canvas.height);
+      c.drawImage(this.back,0,0);
+      this.setup(c);
+      if (this.combat) this.drawCombat(); else this.drawMap();
+      for (const p of this.particles) {
+        const n=1-p.life;
+        c.globalAlpha=Math.max(0,p.life);
+        c.fillStyle=p.color;
+        c.fillRect(p.x+p.dx*n,p.y+p.dy*n+n*n*61,5,5);
+      }
+      c.globalAlpha=1;
+    }
+    cancelWalk() {
+      const move=this.travel;
+      if (!move) return;
+      // Both endpoints are walkable. Never feed a fractional position into
+      // tile pathfinding and never dispatch the previous arrival callback.
+      const next=M.tileAt(this.map,move.route[0]);
+      const travelled=Math.abs(this.actor.x-move.from.x)+Math.abs(this.actor.y-move.from.y);
+      this.actor={...(travelled>=.5?next:move.from)};
+      this.travel=null;
+      this.facing=false;
+      this.events.moving(false);
+    }
+    go(to,callback) {
+      if (this.swinging || this.combat || this.halt) return;
+      this.cancelWalk();
+      const route=M.path(this.map,this.position,to);
+      if (!route) { this.events.blocked(M.tileAt(this.map,to)?.block || 'wall'); return; }
+      if (!route.length) { callback?.(); return; }
+      if (reduced.matches) {
+        this.actor={...M.tileAt(this.map,to)};
+        callback?.();
+        this.paint();
+        return;
+      }
+      this.travel={route,callback,from:{...this.actor},elapsed:0,duration:Math.min(.116,1.45/route.length)};
+      this.events.moving(true);
+    }
+    dodge(side,callback) {
+      if (this.busy) return;
+      this.swing={side,callback,elapsed:0,duration:reduced.matches ? .055 : .415};
+      this.events.moving(true);
+    }
+    advance(dt) {
+      const anim=this.travel || this.swing;
+      if (!anim) return;
+      anim.elapsed+=dt;
+      if (this.travel) {
+        const from=anim.from, to=M.tileAt(this.map,anim.route[0]);
+        const t=Math.min(1,anim.elapsed/anim.duration);
+        this.facing=(to.x-from.x+to.y-from.y)<0;
+        for (const axis of ['x','y','z']) this.actor[axis]=lerp(from[axis],to[axis],t);
+        if (t<1) return;
+        this.actor={...to};
+        anim.from={...to}; anim.route.shift();
+        anim.elapsed-=anim.duration;
+        if (anim.route.length) return;
+        this.facing=false;
+      } else if (anim.elapsed<anim.duration) return;
+      this.travel=this.swing=null;
+      this.events.moving(false);
+      anim.callback?.();
+    }
+    tick(now) {
+      requestAnimationFrame(this.tick);
+      if (!this.s || document.hidden || this.halt) {this.last=now;return;}
+      // Idle scenes don't need a 60 Hz redraw.
+      if (!this.busy && now-this.last<(reduced.matches?105:34)) return;
+      const dt=Math.max(0,Math.min(.067,(now-this.last)*.001));
+      this.last=now;
+      if (!reduced.matches) this.time+=dt;
+      this.advance(dt);
+      this.particles=this.particles.filter(p=>(p.life-=dt)>0);
+      this.paint();
+    }
+    hitTile(p) {
+      if (!this.floor) return;
+      for (let i=this.floor.length-1;i>=0;i--) {
+        const tile=this.floor[i], [a,b]=this.k.p(tile.x,tile.y,tile.z);
+        if ((Math.abs(p[0]-a)+Math.abs(p[1]-b)/.51)/this.k.u<1.01) return tile;
+      }
+    }
+    hover(e) {
+      if (!this.combat && e.pointerType!=='touch') this.pointer=this.hitTile(this.toWorld(e));
+    }
+    finished(id) {
+      if (id==='outer'||id==='inner') return this.s[id] || R.visiting(this.s) ||
+        (!R.pass(this.s) && R.shortage(this.s,R.produce(this.s),true)===0);
+      if (id==='guard') return this.s.won||R.visiting(this.s);
+      if (id==='gate') return this.s.crossed;
+      return id==='grove' && this.s.gathered;
+    }
+    click(e) {
+      if(this.s.scene==='complete')return;
+      if (this.swinging || this.halt) return;
+      this.cancelWalk();
+      const pos=this.toWorld(e);
+      if (this.combat) {
+        if (this.s.scene!=='battle') return;
+        for (const [side,coords] of Object.entries(sides)) {
+          const [x,y]=this.k.p(...coords,0);
+          if (Math.abs(pos[0]-x)+Math.abs(pos[1]-y)/.51<151) return this.events.interact(side);
+        }
+        return;
+      }
+      const objs=Object.entries(this.map.points).sort((a,b)=>b[1].x+b[1].y-a[1].x-a[1].y);
+      for (const [id,pt] of objs) {
+        if (this.finished(id)) continue;
+        const z=M.tileAt(this.map,[pt.x,pt.y]).z, [sx,sy]=this.k.p(pt.x,pt.y,z);
+        const dx=(pos[0]-sx)/this.k.u, dy=(pos[1]-sy)/this.k.u;
+        if (Math.abs(dx)<(id==='dock'?1.35:.89) && dy>=-1.56 && dy<=.29) return this.events.interact(id);
+      }
+      const tile=this.hitTile(pos);
+      if (!tile) return;
+      if (tile.block) this.events.blocked(tile.block);
+      else this.go([tile.x,tile.y]);
+    }
+    nudge(dx,dy) {
+      this.cancelWalk();
+      const [x,y]=this.position;
+      const point=[x+dx,y+dy], tile=M.tileAt(this.map,point);
+      if (!tile) return;
+      if (tile.block) this.events.blocked(tile.block);
+      else this.go(point);
+    }
+    nearest() {
+      this.cancelWalk();
+      const [x,y]=this.position;
+      const list=Object.entries(this.map.points)
+        .filter(([id])=>!this.finished(id))
+        .map(([id,p])=>[id,Math.hypot(p.x-x,p.y-y)]).sort((a,b)=>a[1]-b[1]);
+      if (list.length && list[0][1]<=2.26) this.events.interact(list[0][0]);
+      else this.events.blocked('nearby');
+    }
+  }
+  root.DinerWorld=World;
+})(globalThis);
+
+</script>
+  <script>
+(function (root) {
+  'use strict';
+  const lines = {
+    book:'<path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m6 0 4-1"/>',
+    ticket:'<path d="M2 5h20v5a2 2 0 000 4v5H2v-5a2 2 0 000-4zM15 5v2m0 4v2m0 4v2M6 12h5"/>',
+    sun:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
+    orange:'<circle cx="12" cy="14" r="8" fill="currentColor" fill-opacity=".2"/><path d="M12 6Q12 1 19 2q-2 5-7 4L9 2m-1 12q0-3 2-3"/>',
+    shop:'<path d="M3 10l2-6h14l2 6q-2 5-6 1-3 4-6 0-4 4-6-1ZM5 13v8h14v-8m-9 8v-5h4v5"/>',
+    logo: '<path d="M5 12a7 7 0 0 1 14 0M12 5V3m-2 0h4M3 13h18m-16 3c1 5 12 6 14 0"/><path d="M2 18c-1-2 6-4 11-6 7-2 10-2 9 0"/>',
+    home: '<path d="M3 11 12 3l9 8v9H3zM9 20v-7h6v7"/>',
+    star: '<path d="m12 2 2.85 6.65L22 9.3l-5.45 4.75 1.7 7.15L12 17.45 5.75 21.2l1.7-7.15L2 9.3l7.15-.65Z"/>',
+    litstar: '<path fill="currentColor" d="m12 2 2.85 6.65L22 9.3l-5.45 4.75 1.7 7.15L12 17.45 5.75 21.2l1.7-7.15L2 9.3l7.15-.65Z"/>',
+    fog: '<circle cx="12" cy="12" r="8.5"/><path d="M3 9h8l2-2h6M1 14h6l2-2h9m-7 5h11"/>',
+    tide: '<circle cx="12" cy="12" r="8.5"/><path d="M3 13c3 0 3-3 6-3 5 0 5 5 11 1M4 17c6-5 8 3 15-1"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+    map: '<circle cx="12" cy="12" r="9"/><path d="m15 8-1.2 5.8L8 16l2.2-5.7Z"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+    key: '<circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 9-9M16 7l3 3m0-6 2 2"/>',
+    reset: '<path d="M4 9a8 8 0 1 1 .5 8M4 3v6h6"/>',
+    sound: '<path d="M3 9h4l5-5v16l-5-5H3zm13-1q4 4 0 8m3-11q7 7 0 14"/>',
+    mute: '<path d="M3 9h4l5-5v16l-5-5H3zm13 1 5 5m0-5-5 5"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 1.3-1 2m0 3h.01"/>',
+    mushroom: '<path fill="currentColor" fill-opacity=".32" d="M3 13q-1-9 9-10 10 1 9 10H3Z"/><path d="M10 13 8 20q4 2 8 0l-2-7M8 9h.5M13 7h.5m2.5 3h.5"/>',
+    shell: '<path fill="currentColor" fill-opacity=".26" d="M9 19 3 13Q0 4 12 4q12 0 9 9l-6 6z"/><path d="M8 8l2.5 7M16 8l-2.5 7M9 19l-.6 2h7.2l-.6-2"/>',
+    shoot: '<path fill="currentColor" fill-opacity=".24" d="M6 19Q5 10 14 2q6 8 3 17-5 4-11 0Z"/><path d="M7 14q5-2 10 3M9 19q5-6 9-6m-9-3 7-2"/>',
+    ship: '<path d="M20.5 3.5C12 3 9 9 7 13l4 4c4-2 10-5 9.5-13.5ZM8 11H4l-2 5 5-1m6 1v4l-5 2 1-5m-5 1-1 3 3-1"/><circle cx="15" cy="9" r="1.5"/>',
+    pot: '<path d="M4 11h16l-1 8q-7 3-14 0zm-3 2h3m16 0h3M3 8h18M10 5h4"/>',
+    guard: '<path d="m12 2 8 4v5q0 6-8 11-8-5-8-11V6Zm-4 9h8"/>',
+    check: '<path d="m4 12 5 5L20 6"/>',
+    plus: '<path d="M12 4v16M4 12h16"/>',
+    arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+    left: '<path d="M21 12H4m7-7-7 7 7 7"/>',
+    return: '<path d="M3 8h12a6 6 0 1 1 0 12H9M8 3 3 8l5 5"/>',
+    flag: '<path d="M5 21V4c5-3 9 4 15 0v11c-6 4-10-3-15 0"/>',
+    eye: '<path d="M2 12q10-14 20 0Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    cursor: '<path d="M4 3 20 11l-6 2 4 6-3 2-4-6-4 5Z"/>',
+    alert: '<path d="m12 3 10 17H2zm0 6v5m0 3h.01"/>',
+    bowl: '<path d="M3 12h18q0 7-9 8-9-1-9-8ZM7 9 9 5m2 4 2-5m2 5 2-4"/>'
+  };
+  root.icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${lines[name]||''}</svg>`;
+  document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=root.icon(el.dataset.icon);});
+})(globalThis);
+
+</script>
+  <script>
+/* All visible choices, including the alternatives to a risky fight. */
+(function (root) {
+  'use strict';
+  const R = KitchenRules, I = icon;
+  const sideName = side => side === 'left' ? '左' : '右';
+  const num = n => String(n).padStart(2,'0');
+  const button = (act,label,symbol,style='',disabled=false) =>
+    `<button class="button ${style}" data-do="${act}" ${disabled?'disabled':''}>${symbol?I(symbol):''}${label}</button>`;
+  const head = (symbol,tag,title,desc) =>
+    `<div><div class="eyebrow">${I(symbol)}${tag}</div><h1>${title}</h1><p>${desc}</p></div>`;
+  const note = (symbol,body,tone='') => `<div class="note ${tone}">${I(symbol)}${body}</div>`;
+  const line = (symbol,body,em=false) => `<div class="route-note ${em?'em':''}">${I(symbol)}<span>${body}</span></div>`;
+  const badge = (body,tone='') => `<span class="badge ${tone}">${body}</span>`;
+  const tally = (name,value,bad=false) => `<div class="tally"><span>${name}</span><b class="${bad?'red':''}">${value}</b></div>`;
+  const group = content => `<div class="stack">${content}</div>`;
+  const card = (act,title,desc,type='',chosen=false) => `<button class="card ${type}" data-do="${act}" aria-pressed="${chosen}"><span class="row">${title}</span><span class="sub">${desc}</span></button>`;
+  const label = (id, text, tone, symbol) => ({id,text,tone,symbol});
+  const receipt = s => {
+    const r = s.receipt;
+    if (!r) return '';
+    if (r.reason==='loss') return note('alert','本趟丢失 '+R.names(r.cargo),'warn');
+    if (!r.cargo) return '';
+    if (!Object.values(r.cargo).some(Boolean)) return line('return','空手回港，原有库存保留。');
+    const stored=R.names(r.stored,'');
+    const text=[stored && ((r.reason==='withdraw'?'撤退保住 ':'已入库 ')+stored),
+      r.shared ? '交给船员 雾菇 ×'+r.shared : ''].filter(Boolean).join(' · ');
+    return '<div class="deposit">'+line('check',text+(r.planted?' · 已种橙苗':''),true)+
+      (r.staff?line('shop','代班卖出'+R.menu[r.staff.id].name+' +'+r.staff.value+' 券 · 补'+R.names(r.staff.received),true):'')+'</div>';
+  };
+  const tradeoffs={
+    soup:['阿禾落座，立即点亮雾星','直飞潮星，用观潮图预读并连躲','雾门关闭，本局做不了笋贝双鲜'],
+    crew:['阿禾等餐，雾星今晚不亮','走雾门免战采两笋，留笋合菜或换护送','晚一趟点星，拿不到观潮图']
+  };
+  function recipeCard(s,id,selected,readOnly=false) {
+    const d=R.dishes[id], cost=R.names(d.cost);
+    const alternative=tradeoffs[id];
+    const gap=Object.keys(d.cost).map(key=>[key,R.shortage(s,key)]).filter(([,n])=>n>0);
+    const missing=gap.length?'还差'+R.names(Object.fromEntries(gap)):'';
+    const status=readOnly?'':alternative?'<i class="dot"></i>':I('pot');
+    const title=status+'<b>'+d.name+'</b><span class="type">'+d.type+'</span>'+badge(cost);
+    const description={
+      jelly:'一只暖橙做甜点，给阿晴留第三桌。以后可以卖橙味夜宵、筹备归航宴。',
+      broth:'用一份云笋招待阿禾，点亮雾星并开通潮星。另一份可合菜，也能换护送。',
+      chowder:'用两份盐贝招待小满，点亮潮星，从此有盐贝送到港。',
+      duet:'把捷径里的云笋配上盐贝。招待小满，点亮潮星，从此有盐贝送到港。'
+    };
+    const body=alternative?alternative.map((v,i)=>`<span class="trade"><b>${['今晚','下趟','代价'][i]}</b><span>${v}</span></span>`).join(''):description[id];
+    if(readOnly) return `<div class="card recipe"><div class="row">${title}</div><div class="sub">${body}</div><div class="lack">${missing}</div></div>`;
+    return card('choose-'+id,title,body,'recipe'+(selected===id?' chosen':''),selected===id);
+  }
+  function recipeBook(s) {
+    const to=s.tide?'暖星':s.fog?'潮星':R.pass(s)?'雾星 · 云笋台':'雾星 · 外围';
+    const hint=s.tide?'暖星果园直采，或带一棵橙苗回来。':!s.route?'雾菇可分趟带回。凑齐后才能选一道，确认前可换。':
+      R.pass(s)?'云笋台一次采两份，回店做羹后还剩一份。':'外围可分趟采集，带回所缺的盐贝就能开火。';
+    return '<h2 id="dialogTitle">灶台菜谱 · 只读</h2><p>'+hint+'</p>'+
+      group(R.orders(s).map(id=>recipeCard(s,id,null,true)).join(''))+
+      '<div class="two">'+button('cancel','返回小店','')+button('locate','定位'+to,'map','main')+'</div>';
+  }
+  function kitchen(s,selected) {
+    const ids=R.orders(s), first=ids.length>1;
+    const selectedId=first?selected:ids[0];
+    const cards=ids.map(id=>recipeCard(s,id,selectedId)).join('');
+    let preview='';
+    if (selectedId) {
+      const d=R.dishes[selectedId], cost=d.cost;
+      const after=Object.entries(cost).map(([key,n])=>R.goods[key]+' '+s.pantry[key]+' → '+(s.pantry[key]-n)).join('　');
+      const change=s.tide?'阿晴点亮暖星':selectedId==='crew'?'雾星未亮，船员开雾门':s.fog?'小满送 1 贝，开通贝船':'阿禾送 1 菇，夜市开张';
+      preview=note('pot',after+'　'+change,'cash');
+    } else preview=line('help','先点一道菜预览，确认前可以改选。');
+    return {
+      panel:(first?'<div class="meal-title">'+receipt(s)+'<h1>这篮雾菇给谁吃？</h1><p class="binding">两份雾菇只够做一道，确认后路线固定。</p></div>':
+        head('bowl','常客订单','招待'+R.dishes[selectedId].guest,'确认做菜后，食材才会从仓库扣除。')+receipt(s))+
+        group(cards)+'<div class="preview">'+preview+'</div>',
+      actions:button('cook',selectedId?'确认做'+R.dishes[selectedId].name:'请先选一道菜','pot','main',!selectedId)
+    };
+  }
+  function field(s) {
+    const item=R.produce(s), food=R.goods[item];
+    const crew=R.pass(s), fog=s.planet==='fog', bag=R.names(s.bag,'空手');
+    const enough=crew?s.gathered:R.shortage(s,item,true)===0;
+    const filled=!!Object.values(s.bag).some(Boolean);
+    const leave=!filled?'空手返航':crew&&!s.gathered?'带菇回港':'返航入库';
+    let main,panel,actions;
+    if (s.escort && !s.outer) {
+      main='outer'; panel=head('ship','船员护送','船员已经放下栈桥','先拿外围的盐贝，再去内圈。护送持续到两贝入库。')+line('check','今晚可以安全拿齐两份。',true);
+      actions=button('outer','采集外围盐贝','shell','main')+button('dock',leave,'return','light');
+    } else if (crew && !s.gathered) {
+      main=s.crossed?'grove':'gate';
+      panel=head('key','船员餐 · 雾区捷径',s.crossed?'采下两份云笋':'雾门已经打开',
+        s.crossed?'这里的云笋只长在雾区。采下后返航，一份做羹，另一份可以合菜或送船员。':
+          '点上方的雾门。船员带你从高处绕过守卫，直达云笋台和内圈。')+
+        note('shoot','本趟目标　云笋 ×2','good')+line('return','云笋入库后才关门。另采的雾菇回港交给船员。');
+      actions=button(main,s.crossed?'采集云笋 ×2':'走雾区捷径',s.crossed?'shoot':'key','main')+
+        button('dock',leave,'return','light');
+    } else if (enough) {
+      main='dock';
+      panel=head('check','可以返航','把食材带回店里',s.gathered?'两份云笋都在船舱里。回店后给阿禾做云笋羹。':
+        !fog&&s.route==='crew'&&!s.escort?'一份盐贝配店里的云笋，已经够招待小满了。':
+        '仓库加船舱已够做菜，直接返航即可。给客人上菜才能点星。')+
+        note('ship','本趟收获　'+bag,'good')+
+        (s.gathered?line('mushroom','另采的雾菇回港交给船员，不进订单仓。'):
+          !s.inner?line('check',s.won?'本单已够，不必再采内圈。':'本单已够。再战没有额外食材，落败会丢本趟船货。'):'');
+      actions=s.gathered?button('shuttle','搭船回港 · 直接入库','ship','main'):button('dock','返航入库','return','main');
+    } else if (s.won) {
+      main='inner';
+      panel=head('flag','内圈已开放','再采一份'+food,'通路已经打开。点亮星球还需要回店上菜。')+
+        note('check',''+(s.escort?'船员把守卫引开了。':'已反击 2 次 · 守卫退开了。')+'','good')+line(item,'内圈还有 '+food+' ×1 可采集。');
+      actions=button('inner','采集内圈'+food,item,'main')+button('dock',leave,'return','light');
+    } else if (!s.outer) {
+      main='outer';
+      const easy=!fog&&s.route==='crew';
+      panel=head(item,'外围 · 安全区','采集'+food,easy?'你留了一份云笋。只要一份盐贝就能回店做笋贝双鲜。':
+        R.shortage(s,item,true)===1?'店里已经有一份了。这次采完外围就可以返航。':
+          '先在外围取一份。可以保货回店，也可以带着它挑战守卫。')+
+        group(tally('开火还差（可分趟）',food+' ×'+R.shortage(s,item,true))+
+          tally('守卫预告',fog?'只打左侧':'留意第二击'))+
+        (fog?note('lock','雾区捷径关闭。回店用雾菇做船员餐，下一趟可以过雾门。'):
+          easy?line('shoot','云笋已入库，外围采完即可返航。',true):note('eye','观潮图已带上 · 遭遇时可预读两击。','good'));
+      actions=button('outer','采集外围'+food,item,'main')+button('dock',leave,'return','light');
+    } else {
+      main='guard';
+      panel=head('guard','内圈入口','要带着货迎战吗？','避开危险侧，反击两次就能通过。选错一次，本趟船货全部丢失。')+
+        group(tally('现在返航','保住 '+bag)+tally('击退守卫','内圈可再采 1 份')+tally('战败','本趟 0 份',true))+
+        line('return','也可以分两趟只采外围，库存会保留。');
+      actions=button('guard','迎战守卫','guard','main')+button('dock','保货返航','return','light');
+    }
+    const labels=[
+      label('dock','返航',main==='dock'?'next':'','return'),
+      label('outer',s.outer?'已采':crew?'菇给船员':food+' +1',s.outer?'done':main==='outer'?'next':'',s.outer?'check':item),
+      label('guard',s.escort?'船员护送':s.won?'已击退':'守卫',s.won?'done':main==='guard'?'next':s.outer?'danger':'',s.won?'check':'guard'),
+      label('inner',s.inner?'已采':crew?'菇给船员':enough?'已够料':'内圈 +1',
+        s.inner||enough&&!crew?'done':main==='inner'?'next':s.won||s.crossed?'':'lock',
+        s.inner||enough&&!crew?'check':s.won||s.crossed?item:'lock')
+    ];
+    if (fog) {
+      labels.push(label('gate',s.crossed?'已穿过':'雾区捷径',s.crossed?'gain':crew?'next':'lock',crew?'key':'lock'));
+      labels.push(label('grove',s.gathered?'已采':'云笋 ×2',s.gathered?'done':main==='grove'?'next':s.crossed?'secret':'lock',
+        s.gathered?'check':s.crossed?'shoot':'lock'));
+    }
+    return {labels,panel,actions,pair:main!=='dock'};
+  }
+  function battle(s) {
+    const danger=R.threat(s), lost=s.scene==='lost', side=sideName(danger);
+    if (lost) {
+      const keep=R.pass(s)?'雾门仍开放。':s.fog?'雾星仍亮，潮星航线保留。':'从外围重新采集即可。';
+      return {labels:[],panel:head('alert','守卫遭遇 · 战败','落在了危险侧',
+        '守卫攻击<b>'+side+'侧</b>，你也落在<b>'+side+'侧</b>。耐久 1 → 0。')+
+        note('alert','本趟丢失　'+R.names(s.receipt.cargo),'warn')+
+        group(tally('保住的库存',R.names(s.pantry,'空仓'))+tally('星标保留',R.stars(s)+' / 3'))+
+        line('reset',keep+'免费重试，耐久回满。'),
+        actions:button('retry','重试 · '+R.planets[s.planet],'reset','main')+button('goHome','空手回店','return','light'),pair:true};
+    }
+    const peek=R.tideChart(s);
+    const opt=which=>button(which,'向'+sideName(which)+'躲',which==='left'?'left':'arrow','landing');
+    return {
+      labels:['left','right'].map(key=>label(key,sideName(key)+'侧落脚','','pin')),
+      panel:head('guard','守卫遭遇 · 第 '+(s.hits+1)+' 击',side+'侧危险','躲开斜纹区。反击两次过关，踩错就丢船货。')+
+        group(tally('反击进度',s.hits+' / 2')+tally('耐久','1 / 1'))+
+        (peek?note('eye','观潮图 · '+(s.hits?'这是最后一击':'<b>下一击打'+sideName(R.threat(s,1))+'侧</b>。可分次点，或按顺序划过下方两键连躲。'),'cash'):
+          line('guard',s.hits?'反击成功！留意这一次的危险侧。':'没有倒计时，看清楚再选。',!!s.hits)),
+      actions:`<div class="two${peek&&!s.hits?' sequence':''}">${opt('left')}${opt('right')}</div>`+button('withdraw','撤退 · 保住'+R.names(s.bag),'return','light')
+    };
+  }
+  root.DinerBase={button,sideName,recipeBook,kitchen,field,battle,head,note,line,badge,tally,group,card,label,receipt};
+})(globalThis);
+
+</script>
+  <script>
+/* Guest routes, night counter, and the homecoming table. */
+(function(root){
+  'use strict';
+  const R=KitchenRules,I=icon,V=DinerBase;
+  const {button:B,head:H,note:N,line:L,badge:badge,group:G,card:C,label:M,receipt,tally:T}=V;
+  const num=n=>String(n).padStart(2,'0');
+  const tags={fog:'阿禾',tide:'小满',sun:'阿晴'};
+  const stars=['fog','tide','sun'];
+  const dishes=s=>[s.route==='crew'?'云笋羹':'雾菇汤',s.route==='crew'&&!s.escort?'笋贝双鲜':'盐贝煲','暖橙冻'];
+  const planet=s=>!s.fog?'fog':!s.tide?'tide':'sun';
+  const aim=s=>s.ending?'自由营业 · 六味 '+Object.keys(s.served).length+'/6':!s.fog?'第一桌 · 雾星':
+    !s.tide?'第二桌 · 潮星':!s.firstShop?'扩建 · 6 券':!s.sun?'第三桌 · 暖星':'归航宴 · 18 券';
+  const progress=s=>'<div class="progress"><b>'+I('ticket')+'<span id="balance">'+s.tickets+'</span> 餐券</b><span>营业 '+s.nights+' 晚</span><button data-do="log">'+aim(s)+I('arrow')+'</button></div>';
+  function chart(s){
+    const star=(k,name,lit,locked)=>'<button class="star '+(lit?'on':'off')+((s.planet||'home')===k?' here':'')+'" data-do="chart-'+k+'" aria-label="'+name+(locked?'未通航':lit?'已点亮':'可到达')+'">'+I(k==='home'?'home':lit?'litstar':locked?'lock':'star')+name+'</button>';
+    return star('home','母港',true,false)+stars.map((k,i)=>'<i class="track '+(s[k]?'on':'')+'"></i>'+star(k,R.planets[k],s[k],[false,!s.fog,!s.firstShop][i])).join('')+
+      '<span class="counter"><b>'+R.stars(s)+'</b> / 3</span>';
+  }
+  function inventory(s){
+    const inventory=s.planet?s.bag:s.pantry;
+    const keys=['mushroom','shoot','shell','orange'].filter(k=>k!=='shoot'||!s.tide).filter(k=>k!=='orange'||s.tide);
+    return '<div class="stash"><h3>'+(s.planet?'船舱':'仓库')+'</h3>'+keys.map(k=>'<span data-item="'+k+'" class="item '+k+(inventory[k]?' has':'')+'">'+I(k)+R.goods[k]+'<b>'+inventory[k]+'</b></span>').join('')+'</div>'+
+      (s.planet?'<div class="pantryMini">店内　'+R.names(s.pantry,'空仓')+'</div>':'');
+  }
+  const tabs=(s,tab)=>s.fog&&s.scene==='port'?['route','market','feast'].map((id,i)=>
+    '<button data-do="tab-'+id+'" class="'+(tab===id?'active':'')+'" aria-pressed="'+(tab===id)+'">'+I(['map','shop','bowl'][i])+['常客与航线','夜市营业','归航宴'][i]+'</button>').join(''):'';
+  function guest(s,k){
+    const text={
+      fog:[s.route==='crew'?'这里的笋煮出来像一朵小云。':'雾天看不见家门，闻着汤味就到了。',
+        '往后我给你送菇。'+(s.route==='soup'?'带上这张观潮图，两次浪头都看得清。':'还剩一份笋，你来决定给谁吃。')],
+      tide:[s.route==='crew'&&!s.escort?'没想到我家的海和阿禾的山这么搭。':'你听，锅里咕嘟咕嘟的，像退潮。','我每晚都能送一份贝。等店里宽敞了，能再给阿晴留个位子吗？'],
+      sun:['只有这一口，尝起来像白天。','咱们把桌子拼起来吧。最后一班船，靠岸时也该吃上热饭。']
+    };
+    return '<h2 id="dialogTitle">'+tags[k]+' · '+R.planets[k]+'</h2>'+(s[k]?'<p>「'+text[k].join('」</p><p>「')+'」</p>'+L('litstar','点亮这颗星的菜　'+dishes(s)[stars.indexOf(k)],true):
+      '<p>'+({fog:s.route?'过雾门采笋，给阿禾做一碗羹。':'阿禾惦记着雾菇汤。先做焖饭给船员，还能找到另一种食材。',tide:!s.fog?'阿禾落座后，去潮星取盐贝。':s.route==='crew'&&!s.escort?'给小满留一份笋配一贝，或把笋送给船员换护送。':'给小满做一锅盐贝煲，需要两份贝。',sun:!s.firstShop?'小满落座后，花 6 券扩店。园丁阿晴来自暖星。':'带回一只暖橙做甜点，留给最后下班的园丁。'})[k]+'</p>')+B('cancel','回到餐厅','return','main');
+  }
+  const journey=s=>{
+    const k=planet(s), crew=R.pass(s), need=R.shortage(s,R.produce({...s,planet:k}));
+    if(!s.fog){
+      const name=crew?'跟船员走雾门':s.pantry.mushroom?'还差一份雾菇':'第一锅，给谁吃？';
+      return {panel:H('bowl','归航夜　/　第一桌',name,crew?'门后有两株云笋。先给阿禾做羹，另一份留着做打算。':
+        '阿禾想吃家乡的汤。船员也在等一锅热饭，他们知道一条穿过雾海的路。')+
+        receipt(s)+C('brief-fog',I('fog')+'<b>雾星</b>'+badge(crew?'雾门已开':'缺雾菇 ×'+need,'hot'),crew?'上方捷径直达云笋台，全程可以避战。':'外围安全采一份，分两趟拿齐也行。','chosen',true)+
+        L('litstar','招待三位常客，扩建小店，攒 18 券摆归航宴。')+
+        '<div class="voice"><b>'+(crew?'船员':'阿禾')+'</b>「'+(crew?'你替我们留了饭，今晚我来给你带路。':'雾这么大，船晚点了。还来得及喝碗汤吗？')+'」</div>',
+        actions:B('sail','出航 · 雾星','ship','main')};
+    }
+    if(!s.tide){
+      const easy=s.route==='crew'&&!s.escort;
+      return {panel:H('tide',s.escort?'船员接单 · 已收 2 券':'阿禾落座 · 菇船开通',easy?'最后一份笋给谁？':s.escort?'有人带你进潮池':'小满在等一锅盐贝',
+        easy?'留一份笋配一贝，或送夜班船员换护送和餐券。':s.escort?'船员替你开路。两贝入库前，护送始终有效。':'阿禾留下观潮图。能预读两击，也能分两趟去外围。')+
+        receipt(s)+L('mushroom','阿禾捎来雾菇，随时能去夜市卖饭团。',true)+
+        C('brief-tide',I('tide')+'<b>潮星</b>'+badge('缺盐贝 ×'+need,'hot'),easy?'保留云笋，只采外围一贝就能回店。':'外围和内圈各一贝。','chosen',true),
+        actions:B('sail',easy?'留笋 · 去潮星':'出航 · 潮星','ship','main')+(R.canPack(s)?B('pack','送云笋饭包 · 护送与 2 券','bowl','light'):'')};
+    }
+    if(!s.firstShop) return building(s);
+    const shift=R.watch(s);
+    return {panel:H('sun',s.sun?'暖星果园 · 可以回访':'扩建完成 · '+R.plans[s.firstShop].name,
+      s.sun?'果园还亮着灯':'给阿晴留一份甜',
+      s.sun?(s.seed?'橙树已在母港扎根。可以回果园一次摘三只。':'想省掉往返？回来时可以带一棵苗。'):'果园的日光只够照一边。选一篮熟橙，或给店里种一棵树。')+receipt(s)+
+      C('brief-sun',I('sun')+'<b>暖星</b>'+badge('已通航','hot'),s.seed?'鲜果园 · 三只暖橙':'鲜果园 · 三只橙　／　育苗台 · 一橙一苗','chosen',true)+
+      L('check','雾菇、盐贝由常客送货，不必重复出航。',true)+
+      (shift?N('shop','出航时可请常客代卖'+R.menu[shift.id].name+'，采收带回时结算 +'+shift.value+' 券。','cash'):''),
+      actions:(shift?B('watch','请人代班出航','shop','main'):'')+B('sail',shift?'只出航':'出航 · 暖星','ship',shift?'light':'main'),pair:!!shift};
+  };
+  function building(s) {
+    const fee=R.plansCost(s);
+    return {panel:H('shop','小满落座 · 两条货船','给第三桌腾个地方','用 '+fee+' 券扩店，开通暖星。通关后可再补另一项。')+
+      G(Object.entries(R.plans).map(([k,d])=>C('build-'+k,I(d.icon)+'<b>'+d.name+'</b>'+badge(fee+' 券',s.tickets>=fee?'lit':''),d.desc)).join('')),
+      actions:B('tab-market',s.tickets>=fee?'先去夜市营业':'去夜市 · 还差 '+(fee-s.tickets)+' 券','shop',s.tickets>=fee?'light':'main')};
+  }
+  function market(s,ui) {
+    const id=ui.sale,selected=R.canSell(s,id),q=selected?R.quote(s,id,ui.source):null;
+    const crowd=R.crowd(s), next=R.crowd(s,1);
+    const recent=s.receipt?.reason==='sale'?s.receipt:null;
+    const runs=selected?R.schedule(s,id,ui.source):null;
+    const batch=s.receipt?.reason==='schedule'?s.receipt:null;
+    const activePlan=s.pier&&s.window?'两项齐备':s.firstShop?R.plans[s.firstShop].name:'单泊位';
+    const target=s.ending?'集齐六味':R.ready(s)?'回店出餐':!s.tide?'去潮星':!s.firstShop?'扩店 6 券':!s.sun?'去暖星':'归航宴';
+    const main=H('shop','第 '+(s.nights+1)+' 晚　/　'+activePlan,crowd.name+' · '+crowd.wants+' +'+crowd.tip+' 券',
+      (s.tide?'明晚偏爱'+next.wants+'。任选一道开张，打烊后送货。':'小满落座前只卖饭团。想添新菜，去潮星带回盐贝。'));
+    const list=R.available(s).map(k=>{
+      const d=R.menu[k],v=R.quote(s,k),ok=R.canSell(s,k);
+      const desc=ok?R.names(d.cost):'缺 '+R.names(R.gap(s.pantry,d.cost));
+      return '<button data-do="sale-'+k+'" aria-pressed="'+(selected&&id===k)+'" class="dish '+(ok?'':'lack ')+(selected&&id===k?'picked':'')+'"><span>'+d.name+'<b>+'+v.value+'</b></span><small>'+desc+'</small></button>';
+    }).join('');
+    const ship=s.pier||!s.tide?L('ship','打烊送来　'+R.names(R.delivery(s)),true):
+      '<div class="dispatch"><span>打烊送来</span>'+['mushroom','shell'].map(k=>'<button data-do="source-'+k+'" aria-pressed="'+(k===ui.source)+'">'+I(k)+R.goods[k]+' ×1</button>').join('')+'</div>';
+    const feedback=selected?L('ticket','收入 '+q.base+(q.tip?' ＋ 偏爱 '+q.tip:'')+(q.extra?' ＋ 外带 '+q.extra:'')+'　余额 '+s.tickets+' → '+(s.tickets+q.value),true):
+      batch?L('check','连开 '+batch.count+' 晚 +'+batch.value+' 券 · '+batch.end,true):
+      recent?L('check','上晚 +'+recent.value+' 券 · 收到'+R.names(recent.received),true):L('cursor',s.sun?'选菇贝菜可预览连开，最多 3 晚。':'选一道菜预览。'+(s.window?'单料菜已含外带加成。':''));
+    const details=selected?'打烊后　'+R.names(q.after):s.seed?(R.nextFruit(s)?'今晚橙树也会结果。':'橙树还要两晚结果。'):R.aim(s);
+    const repeat=runs?'<button class="standing" data-do="schedule">'+I('shop')+'预览连开 '+runs.count+' 晚 · 共收 '+runs.value+' 券 '+I('arrow')+'</button>':'';
+    return {panel:main+'<div class="dish-grid">'+list+'</div>'+ship+'<div class="market-summary">'+feedback+'<p>'+details+'</p>'+repeat+'</div>'+
+      (s.tide?'<button class="subtle" data-do="supply">'+I('plus')+'加急补货 · 菇或贝 2 券一份</button>':''), 
+      actions:B('sell',selected?'卖'+R.menu[id].name+' · 收 '+q.value+' 券':'请选今晚的菜','shop','main',!selected)+
+        B(s.sun?'tab-feast':'tab-route',target,'arrow','light'),pair:true};
+  }
+  function banquet(s) {
+    if(s.ending) return {panel:H('litstar','归航宴已开 · 自由营业','集齐夜市六味',R.aim(s))+
+      G(Object.entries(R.menu).map(([k,d])=>T(d.name,s.served[k]?'已卖 '+s.served[k]+' 晚':'尚未上架')).join(''))+
+      (s.pier&&s.window?L('check','双泊位与外带窗都已开工。',true):B(s.pier?'build-window':'build-pier','增设'+(s.pier?'外带窗':'双泊位')+' · 9 券','plus')),
+      actions:B('review','回看归航夜','litstar','main')};
+    const cards=Object.entries(R.feast).map(([k,d])=>{
+      const gap=R.gap(s.pantry,d.cost), ok=R.canFeast(s,k);
+      return C('feast-'+k,I(k==='cup'?'orange':'pot')+'<b>'+d.name+'</b>'+badge(ok?'可以开宴':'查看',''+(ok?'lit':'')),
+        R.names(d.cost)+'<br>'+(Object.keys(gap).length?'还缺 '+R.names(gap):d.motto),ok?'chosen':'');
+    }).join('');
+    return {panel:H('bowl','夜航食堂　/　终章','把三桌拼成一桌','三位常客落座后，付 18 券摆宴。任选一道主菜，开宴就能通关。')+
+      L('litstar',R.aim(s),true)+G(cards),
+      actions:(!s.tide?B('tab-route','回到常客订单','map','main'):
+        B('tab-market','夜市营业','shop')+B('supply','加急补货','plus')),pair:!!s.tide};
+  }
+  function orchard(s){
+    const side=s.mirror, picked=s.harvested, nursery=side==='nursery';
+    const primary=picked?'dock':side||'mirror';
+    const labels=[M('dock','返航',picked?'next':'','return'),M('mirror','转镜',!side?'next':'','sun'),
+      M('fruit',picked&&!nursery?'已摘':'果园 ×3',primary==='fruit'?'next':'','orange'),
+      M('nursery',s.seed?'已育苗':picked&&nursery?'已取':'育苗台',s.seed?'done':nursery&&!picked?'next':'','shoot')];
+    const desc=picked?(nursery?'苗随你返航，以后每营业两晚长一只橙。':'这篮子能让人尝到三份阳光。'):
+      '转动中央日镜，把光送到其中一座果台。采收前可改照另一边。';
+    const option=(k,title,sub)=>C('mirror-'+k,I(k==='nursery'?'shoot':'orange')+'<b>'+title+'</b>'+badge(k===side?'已照亮':'转向这里',k===side?'hot':''),sub,k===side?'chosen':'',k===side);
+    return {labels,panel:H('sun','暖星 · 一束日光',picked?'带着阳光回家':side?'沿金色栈桥采收':'把日光照向哪边？',desc)+
+      (picked?N('orange',R.names(s.bag)+(nursery?' ＋ 橙苗':' '),'cash'):G(option('fruit','鲜果园','立刻摘 3 只橙。用完可再来。')+(s.seed?L('shoot','店里已有一棵橙树。',true):option('nursery','育苗台','摘 1 只橙，带回每两晚结果的树。'))))+(s.shift?L('shop','常客代班 · 采收返航 +'+s.shift.value+' 券',true):''),
+      actions:picked?B('dock','返航入库','return','main'):
+        (side?B('harvest',nursery?'带走橙和树苗':'摘下 3 只暖橙','orange','main'):'')+B('dock','空手返航','return','light'),pair:!picked&&!!side};
+  }
+  function ending(s) {
+    const e=s.ending, dish=R.feast[e.key], saved=dishes(s);
+    return {labels:[], panel:H('litstar','主线通关　/　归航夜','最后一班船到了',dish.end+' 客人留下 1 菇、1 贝作回礼。')+
+      G(stars.map((k,i)=>L('litstar',tags[k]+'　'+R.planets[k]+' · '+saved[i],true)).join(''))+
+      N('bowl',dish.name+'　·　'+R.plans[s.firstShop].name+'<br>'+(e.seed?'窗边的橙树等着下次开花。':'果园的橙皮在锅边晒成了月牙。'),'cash')+
+      G(T('开宴前','营业 '+e.nights+' 晚 · 出航 '+e.trips+' 趟')+T('总进账 / 宴后结余',e.earned+' / '+e.tickets+' 券')+T('撤退 / 战败',e.withdrawals+' / '+e.losses+' 次')),
+      actions:B('continue','回店自由营业','shop','main')+B('reset','另开新局','reset','light'),pair:true};
+  }
+  function port(s,ui){
+    const ready=R.ready(s),target=planet(s),marketOpen=ui.tab==='market', feastOpen=ui.tab==='feast';
+    const labels=[M('dock',ready?'停泊':s.tide&&!s.firstShop?'扩店':s.firstShop?'暖星航线':'去'+R.planets[target],!ready&&!marketOpen&&!feastOpen?'next':'','ship'),
+      M('stove',marketOpen?'营业中':ready?'备餐':s.fog?'夜市':'看菜谱',ready||marketOpen?'next':'','pot'),
+      M('fogSeat',s.fog?'阿禾 · 送菇':'阿禾 · 等餐',s.fog?'gain':'',s.fog?'litstar':'bowl'),
+      M('tideSeat',s.tide?'小满 · 送贝':'小满 · 等餐',s.tide?'gain':'',s.tide?'litstar':'bowl')];
+    if(s.firstShop) labels.push(M('sunSeat',s.sun?'阿晴':'第三桌',s.sun?'gain':'',s.sun?'litstar':'bowl'));
+    return {labels,...(marketOpen?market(s,ui):feastOpen?banquet(s):ready?V.kitchen(s,ui.chosen):journey(s))};
+  }
+  function view(s,ui) {
+    const battle=['battle','lost'].includes(s.scene),end=s.scene==='complete',sun=s.planet==='sun';
+    const parts=end?ending(s):battle?V.battle(s):sun?orchard(s):s.planet?V.field(s):port(s,ui);
+    const page=s.scene==='port'?(ui.tab==='route'?(R.ready(s)?'kitchen':'port'):ui.tab):s.scene;
+    const place=s.planet?R.planets[s.planet]:'星港食堂';
+    const info=battle?'守卫遭遇':sun?'日镜果园':s.planet?'采集区':end?'归航夜':s.ending?'自由营业':s.firstShop?R.plans[s.firstShop].name:'母港';
+    const markers=parts.labels.map(l=>'<div class="anchor" data-spot="'+l.id+'"><button class="mark '+l.tone+'" data-do="'+l.id+'"><span>'+I(l.symbol)+l.text+'</span></button></div>').join('');
+    return {...parts,page,chart:chart(s),inventory:end?'':inventory(s),ledger:end?'':progress(s),tabs:tabs(s,ui.tab),markers,
+      location:I('pin')+place+'<small>'+info+'</small>',trip:'已出航 <b>'+num(s.trips)+'</b> 趟',
+      guide:page==='market'?R.crowd(s).name+'「'+R.crowd(s).line+'」':battle?(s.scene==='lost'?'选择重试或回店':'点左右落脚区，或用 ← → 键'):end?'雾星　·　潮星　·　暖星':'点地面移动　·　点标记前往互动'};
+  }
+  root.DinerView={...V,view,guest,planet,aim,dishes};
+})(globalThis);
+
+</script>
+  <script>
+// Only used by the separate full-game build. The parent owns the pantry and save.
+(function(root) {
+  'use strict';
+  const base = root.KitchenRules;
+  const eligible = s=>s.scene==='field' && s.planet==='fog' && !s.route && !s.fog &&
+    s.outer && !s.won && !s.inner && s.bag.mushroom===1 && base.shortage(s,'mushroom',true)>0;
+  function step(s,cmd,result){
+    if(cmd!=='diceRun')return base.step(s,cmd,result);
+    if(!eligible(s))return s;
+    if(result==='win'){
+      const full=base.step({...s,won:true},'inner');
+      return base.step(full,'bank');
+    }
+    if(result==='retreat')return base.step(base.step(s,'challenge'),'withdraw');
+    if(result==='protected')return base.step({...s,losses:s.losses+1},'bank');
+    if(result==='lost'){
+      const receipt={reason:'loss',cargo:s.bag,planet:s.planet};
+      return base.step({...s,scene:'lost',receipt,bag:base.start().bag,losses:s.losses+1},'goHome');
+    }
+    return s;
+  }
+  root.KitchenRules={...base,step};
+  const baseView=root.DinerView;
+  root.DinerView={...baseView,view(s,ui){
+    const v=baseView.view(s,ui);
+    if(eligible(s)){
+      v.panel=baseView.button('fogFight','双骰迎战 · 赢了带两菇回店','guard','diceChoice')+v.panel;
+    }else if(s.scene==='port'&&v.page==='port'&&!s.fog&&!s.route){
+      v.panel=baseView.button('fogPractice','双骰练习 · 不消耗店内食材','map','diceChoice')+v.panel;
+    }
+    return v;
+  }};
+  const dialog=document.createElement('dialog');
+  dialog.id='fogModal';
+  dialog.setAttribute('aria-label','双骰试航');
+  document.body.appendChild(dialog);
+  let frame,active;
+  function open(isFight,done){
+    if(dialog.open)return;
+    active={isFight,done};
+    frame=document.createElement('iframe');
+    frame.name=isFight?'fog-encounter':'fog-practice';
+    frame.title=isFight?'双骰迎战':'双骰练习';
+    frame.srcdoc=document.getElementById('fogSource').textContent;
+    dialog.replaceChildren(frame);
+    dialog.showModal();
+    frame.focus();
+  }
+  function close(outcome){
+    const {done}=active;
+    active=null;frame=null;
+    dialog.close();dialog.replaceChildren();
+    done(outcome);
+  }
+  root.FogPortal={open,eligible,isOpen:()=>dialog.open};
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(active&&!active.isFight)close('');
+  });
+  root.addEventListener('message',e=>{
+    if(!active||e.source!==frame.contentWindow||e.data?.type!=='fog-dice')return;
+    const {result,safe}=e.data;
+    if(!active.isFight){if(result==='close')close('');return;}
+    if(['win','retreat','lost'].includes(result))close(result==='lost'&&safe?'protected':result);
+  });
+})(window);
+
+(function () {
+  'use strict';
+  const R=KitchenRules, V=DinerView, get=id=>document.getElementById(id);
+  const app=get('app'), stage=get('stage'), dialog=get('dialog');
+  let state=R.start(), guide='', muted=false, audio;
+  const ui={tab:'route',sale:null,source:'mushroom',chosen:null};
+  const saveKey='starport-dice-v1', storage=()=>window.localStorage;
+  let journal=[], saved=true, corrupt=false;
+  // A short, versioned command history is validated by the same rules as live input.
+  function restore(){
+    let raw;
+    try {raw=storage().getItem(saveKey);}catch{saved=false;return;}
+    if(!raw)return;
+    try{
+      const log=JSON.parse(raw);
+      if(!Array.isArray(log)) throw Error();
+      let s=R.start();
+      for(const entry of log){
+        if(!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=='string'||
+          !(entry[1]===null||typeof entry[1]==='string')||entry[0]==='reset')throw Error();
+        const t=R.step(s,...entry); if(t===s)throw Error();
+        s=t;
+      }
+      state=s;journal=log;
+    }catch{corrupt=true;saved=false;}
+  }
+  function save(){
+    if(corrupt)return;
+    try{storage().setItem(saveKey,JSON.stringify(journal));saved=true;}
+    catch{saved=false;}
+  }
+  function focusTab(action){
+    const s=state;
+    ui.sale=ui.chosen=null;ui.source=s.source;
+    ui.tab=s.ending?'market':s.scene!=='port'||R.ready(s)?'route':
+      action==='sell'&&s.tide&&!s.firstShop&&s.tickets>=6?'route':
+      (action==='sell'||action==='buy')&&!s.sun?'market':
+      s.sun?(action==='buy'||Object.keys(R.feast).some(k=>R.canFeast(s,k))?'feast':'market'):
+      s.tide&&!s.firstShop&&s.tickets<6?'market':'route';
+  }
+  restore(); focusTab();
+  let timer=0, flashTimer=0;
+  const world=new DinerWorld(get('world'),get('markers'),{interact:act,blocked,moving});
+  const compact=matchMedia('(max-width:660px)');
+
+  // The audio context is first opened on a user gesture. All sounds are optional.
+  function unlockSound() {
+    if (muted || !window.AudioContext) return;
+    try {
+      if (!audio) audio=new AudioContext();
+      if (audio.state==='suspended') audio.resume().catch(()=>{});
+    } catch { audio=null; }
+  }
+  function sound(notes,unit=.081,kind='sine') {
+    if (muted || !audio || audio.state!=='running') return;
+    notes.forEach((pitch,i)=>{
+      const osc=audio.createOscillator(), gain=audio.createGain();
+      osc.type=kind;
+      const t=audio.currentTime+i*unit;
+      osc.frequency.value=pitch;
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(.049,t+.009);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+unit+.13);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t); osc.stop(t+unit+.16);
+    });
+  }
+  function toast(text,ms=2700) {
+    clearTimeout(timer);
+    const el=get('toast');
+    el.textContent=text;
+    el.classList.toggle('show',!!text);
+    if (text) timer=setTimeout(()=>el.classList.remove('show'),ms);
+  }
+  function pop(id,value) {
+    const el=get('floatText'),[a,b]=world.anchorPoint(id);
+    el.style.left=a+'px'; el.style.top=Math.max(56,b-36)+'px';
+    el.textContent=value;
+    el.classList.remove('pop');
+    void el.offsetWidth; el.classList.add('pop');
+    world.burst(id,'#afffea');
+  }
+  function moving(on) {
+    app.classList.toggle('busy',on);
+    app.classList.toggle('walking',world.walking);
+    app.classList.toggle('swinging',world.swinging);
+    app.setAttribute('aria-busy',String(on));
+    const short=compact.matches && !state.planet && state.scene!=='complete';
+    const status=world.swinging?'闪避中…':world.walking?(short?'正在前往…':'正在前往…　可改点其他目标'):
+      short?'点标记互动':guide;
+    get('guide').innerHTML=icon(on?'arrow':'cursor')+status;
+  }
+  compact.addEventListener('change',()=>moving(world.busy));
+  function render() {
+    const data=V.view(state,ui);
+    app.dataset.page=data.page;
+    guide=data.guide;
+    for (const id of ['location','trip','chart','markers','panel','inventory','actions','ledger','tabs']) get(id).innerHTML=data[id];
+    get('actions').classList.toggle('pair',!!data.pair);
+    stage.dataset.place=state.planet||'home';
+    world.setLabels(data.labels);
+    moving(world.busy);
+    if (!ui.chosen) get('panel').scrollTop=0;
+    if(ui.sale || ui.chosen) {
+      const preview=document.querySelector('.market-summary,.preview');
+      if(preview)preview.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    app.dataset.save=saved?'ok':'off';
+  }
+  function reset() {
+    state=R.start();journal=[];corrupt=false;save();focusTab();
+    clearTimeout(flashTimer);
+    get('floatText').classList.remove('pop');
+    get('chart').classList.remove('glow');
+    world.configure(state,'start');
+    render(); window.scrollTo(0,0);
+    toast('已从空店重新出发。',1900); sound([390,520]);
+  }
+  function commit(action,arg) {
+    const before=state, after=R.step(before,action,arg);
+    if (before===after) return;
+    state=after;
+    journal.push([action,arg??null]);save();
+    const tab=ui.tab;
+    focusTab(action);
+    if(action==='buy')ui.tab=tab;
+    const back=['bank','goHome','withdraw'].includes(action);
+    const spawn=(action==='feast'||action==='review')?'start':back?'return':['sail','delegate','retry'].includes(action)?'start':null;
+    world.configure(state,spawn); render();
+    if (before.scene!==state.scene && window.scrollY>1) window.scrollTo(0,0);
+    toast('');
+    switch (action) {
+      case 'continue':toast('夜市继续营业 · 六味收集进度见归航宴。');break;
+      case 'schedule':{
+        const r=state.receipt;
+        world.burst('stove');
+        toast('连开 '+r.count+' 晚 +'+r.value+' 券 · '+r.end+'，明细见手账。');
+        break;
+      }
+      case 'pack': toast('夜班付了 2 券，船员会在潮星放下通道。'); break;
+      case 'build': world.burst('sunSeat');toast(R.plans[arg].name+'开工！'+(state.ending?'店里两项设施都齐了。':'第三桌已摆好，去暖星接阿晴。'));break;
+      case 'sell':{
+        const r=state.receipt;
+        world.burst('stove');
+        toast(Object.keys(state.served).length===6&&Object.keys(before.served).length<6?'六味集齐 · 星灯点亮！':
+          '第 '+state.nights+' 晚 +'+r.value+' 券 · 收到'+R.names(r.received));
+        break;
+      }
+      case 'buy':toast('货已送到 · '+R.goods[arg]+' +1');break;
+      case 'mirror':world.burst('mirror');break;
+      case 'harvest':pop(arg,arg==='fruit'?'+3 暖橙':'+1 暖橙与橙苗');break;
+      case 'outer': case 'inner': case 'grove':
+        pop(action,action==='grove'?'+2 云笋':'+1 '+R.goods[R.produce(state)]);
+        sound([544,815]); break;
+      case 'gate':
+        world.burst('gate','#a7ffed'); sound([370,554,740]);
+        toast('已穿过雾门 · 无需迎战，云笋台可达。',2100); break;
+      case 'sail': case 'retry':
+        sound([216,324,432],.095,'triangle');
+        if (action==='retry') toast('重新出航 · 耐久已恢复，本趟从外围开始。',2200);
+        break;
+      case 'cook':
+        if (arg==='crew') {
+          world.burst('stove','#b8ffde');
+          sound([392,494,587]);
+          toast('船员吃饱了！雾门已开放，雾星还没亮。',2800);
+        } else {
+          world.burst(state.sun?'sunSeat':state.tide?'tideSeat':'fogSeat','#ffcc78');
+          sound(state.tide?[392,494,587,784,988]:[440,554,659,880],.127);
+          toast(state.sun?'阿晴落座 · 三星已亮，筹备归航宴！':state.tide?'小满送来 1 贝 · 去夜市赚 6 券扩店。':'阿禾送来 1 菇 · 开通夜市和潮星！',2900);
+          get('chart').classList.add('glow');
+          clearTimeout(flashTimer);
+          flashTimer=setTimeout(()=>get('chart').classList.remove('glow'),1300);
+        }
+        break;
+      case 'challenge': sound([214,160],.095,'triangle'); break;
+      case 'dodge':
+        if (state.scene==='lost') sound([240,170,107],.14,'triangle');
+        else if (state.won) {
+          world.burst('guard');sound([330,494,660]);
+          const next=R.pass(state)?(state.gathered?'带云笋回港吧。':'走雾门才能采云笋。'):
+            R.canGather(state,'inner')?'可以去内圈采集了。':'食材够了，可以返航。';
+          toast('两次反击成功 · '+next,2000);
+        }
+        else {sound([520,710]);toast('反击成功　1 / 2',1100);}
+        break;
+      case 'bank': case 'withdraw':
+        if(state.receipt.staff)toast('常客代班 +'+state.receipt.staff.value+' 券 · 已收货，详见手账。');
+        sound([523,659],.12); break;
+    }
+  }
+  function gateHint() {
+    if (state.crossed) return '已经穿过雾门。云笋台和内圈都能到达。';
+    if (R.pass(state)) return '先点雾区捷径，跟船员穿过雾门。';
+    if (state.route==='soup') return '本次选了家乡菜。雾区捷径只有船员餐路线能走。';
+    if (state.route==='crew') return '云笋已入库，这趟雾门不再开放。';
+    return '雾门锁着。带回两份雾菇做船员餐，下趟就能过。';
+  }
+  function blocked(reason) {
+    if (reason==='gate') return toast(gateHint());
+    if (reason==='guard' || reason==='wall') return toast('内圈有守卫。先采外围再迎战。'+(R.pass(state)?'也可以走雾区捷径。':''));
+    if (reason==='nearby') return toast('靠近目标按 E，或直接点场景标记。');
+    if (reason && world.map.points[reason]) return act(reason);
+  }
+  function go(id,callback) {
+    const obj=world.map.points[id];
+    if (!obj) return;
+    toast('');
+    world.go(obj.front,callback);
+  }
+  function switchTab(tab) {
+    if(state.scene!=='port'||(!state.fog&&tab!=='route'))return;
+    ui.tab=tab;ui.chosen=ui.sale=null;ui.source=state.source;toast('');render();
+  }
+  function choosePlanet(value) {
+    if(value==='home')return showDialog('log');
+    if(R.canSail(state,value)) {
+      switchTab('route');
+      return toast('航线已选，点出航前往'+R.planets[value]+'。');
+    }
+    return showDialog('guest',value);
+  }
+  function portAction(id){
+    const s=state;
+    if(id.endsWith('Seat'))return go(id,()=>showDialog('guest',id.slice(0,-4)));
+    if(id.startsWith('tab-'))return switchTab(id.slice(4));
+    if(id.startsWith('brief-'))return showDialog('guest',id.slice(6));
+    if(id.startsWith('sale-')){
+      const k=id.slice(5);
+      if(!R.canSell(s,k))return toast('还差 '+R.names(R.gap(s.pantry,R.menu[k].cost))+'。'+(R.menu[k].cost.orange?'可去暖星采收。':'可以先卖单料菜，调整送货。'));
+      ui.sale=k;render();return;
+    }
+    if(id.startsWith('source-')){ui.source=id.slice(7);render();return;}
+    if(id==='schedule'&&R.schedule(s,ui.sale,ui.source))return showDialog('schedule',[ui.sale,ui.source,s.nights].join('/'));
+    if(id==='sell'&&R.canSell(s,ui.sale)){
+      const order=[ui.sale,ui.source,s.nights].join('/');
+      return go('stove',()=>commit('sell',order));
+    }
+    if(['pack','supply','watch'].includes(id))return showDialog(id);
+    if(id.startsWith('build-')||id.startsWith('feast-'))return showDialog(...id.split('-'));
+    if(['continue','review'].includes(id))return commit(id);
+    if(s.scene==='complete')return;
+    if(id==='dock'||id==='sail') {
+      if(id==='dock'&&s.firstShop&&!R.ready(s)&&ui.tab!=='route')return switchTab('route');
+      if(!R.canSail(s,V.planet(s)))return switchTab('route');
+      return go('dock',()=>commit('sail',V.planet(s)));
+    }
+    if(id==='stove')return go(id,()=>{
+      if(R.ready(s))return switchTab('route');
+      if(s.fog)return switchTab('market');
+      showDialog('recipe');
+    });
+    if(id.startsWith('choose-')){
+      const k=id.slice(7);if(R.canCook(s,k)){ui.chosen=k;render();}
+    }
+    if(id==='cook'){
+      const keys=R.orders(s),k=keys.length===1?keys[0]:ui.chosen;
+      if(R.canCook(s,k))return go('stove',()=>commit('cook',k));
+    }
+  }
+  function fieldAction(id) {
+    if (id==='dock') return go('dock',()=>commit('bank'));
+    if (id==='shuttle' && state.gathered)return commit('bank');
+    if(state.planet==='sun'){
+      if(state.harvested)return toast('本趟已经采收。返航后可再来。');
+      if(id==='mirror')return go('mirror',()=>commit('mirror',state.mirror==='fruit'&&!state.seed?'nursery':'fruit'));
+      const side=id==='harvest'?state.mirror:id.replace('mirror-','');
+      if(!R.canLight(state,side))return toast('店里已经种下橙树。');
+      if(state.mirror!==side)return go('mirror',()=>commit('mirror',side));
+      if(id.startsWith('mirror-'))return toast('日光已经对准，点果台采收。');
+      return go(side,()=>commit('harvest',side));
+    }
+    if (R.visiting(state) && ['outer','inner','guard'].includes(id))
+      return toast('阿禾已是常客。雾星只供回访，回港改去潮星吧。');
+    if (id==='gate') {
+      if (state.planet!=='fog') return;
+      if (state.crossed) return toast(gateHint());
+      if (!R.pass(state)) return go('gate',()=>toast(gateHint()));
+      return go('gate',()=>{
+        commit('gate');
+        world.go([-5,-2]);
+      });
+    }
+    if (id==='grove') {
+      if (!state.crossed) return toast(gateHint());
+      if (state.gathered) return toast('本趟已采过云笋，返航后才能入库。');
+    }
+    if (id==='guard') {
+      if (state.won) return toast(state.escort?'船员护送，先采外围。':'守卫已退开，内圈可以通过。');
+      if (!state.outer) return toast('先采外围的一份食材，再决定要不要冒险。');
+      return go('guard',()=>commit('challenge'));
+    }
+    if (['outer','inner'].includes(id) && !R.canGather(state,id)) {
+      if (state.escort&&!state.outer&&id==='inner')return toast('请先采外围的一份盐贝。');
+      if (state[id]) return toast('这里已经采过了，每趟只能采一次。');
+      if (!R.pass(state) && !R.shortage(state,R.produce(state),true)) return toast('本单已够料，返航入库即可。');
+      return blocked('guard');
+    }
+    if (['outer','inner','grove'].includes(id)) go(id,()=>commit(id));
+  }
+  function toggleAudio() {
+    muted=!muted;
+    const b=document.querySelector('[data-do="sound"]');
+    b.innerHTML=icon(muted?'mute':'sound');
+    b.title=muted?'打开音效':'关闭音效';
+    b.setAttribute('aria-label',b.title);
+    if (!muted) {unlockSound();sound([440,660]);}
+    toast(muted?'音效已关闭':'音效已打开',1100);
+  }
+  let confirmAction=null;
+  function showDialog(type,arg) {
+    world.halt=true;
+    clearGesture();
+    const s=state,{button:B,tally:T,group:G,line:L}=V;
+    confirmAction=null;
+    const title=t=>'<h2 id="dialogTitle">'+t+'</h2>';
+    const close=B('cancel','返回','return');
+    const ask=(label,cmd=type,ok=true)=>{
+      if(ok)confirmAction=[cmd,arg];
+      return '<div class="two">'+close+B('accept',label,'check','main',!ok)+'</div>';
+    };
+    let body;
+    if(type==='recipe')body=V.recipeBook(s);
+    if(type==='guest')body=V.guest(s,arg);
+    if(type==='reset')body=title('从空店重新开始？')+'<p>本机这一份存档会被新局替换，包括进度、账本和归航夜的留影。</p>'+ask('确认重开');
+    if(type==='pack')body=title('把最后一份笋送上船？')+'<p>消耗 1 笋，收到 2 券。船员护送你进潮星内圈，两贝做盐贝煲。这局会错过笋贝双鲜。</p>'+ask('送出饭包');
+    if(type==='build'){
+      const d=R.plans[arg],fee=R.plansCost(s);
+      body=title(d.name)+'<p>'+d.desc+(s.ending?'':' 第三桌和暖星航线同时开放。通关前只能选一项。')+'</p>'+
+        T('现有 '+s.tickets+' 券',s.tickets>=fee?'支出 '+fee+' 券':'还差 '+(fee-s.tickets)+' 券')+ask('确认扩店','build',R.canBuild(s,arg));
+    }
+    if(type==='watch'){
+      const w=R.watch(s);if(!w){world.halt=false;return;}
+      body=title('把钥匙交给常客？')+'<p>你去暖星时，常客替你开一晚店。带果返航才结算，空手回来不扣料，也不过夜。</p>'+
+        G(T('代卖',R.menu[w.id].name+'  +'+w.value+' 券')+T('使用',R.names(R.menu[w.id].cost))+T('送来',R.names(w.received)))+
+        '<p>代班结算之后，果实和苗才入库。</p>'+ask('交班出航','delegate');
+    }
+    if(type==='schedule'){
+      const [id,src]=arg.split('/'), plan=R.schedule(s,id,src);
+      const line=plan.entries.map(e=>T('第 '+e.night+' 晚 · '+e.crowd,'+'+e.value+' 券 · 送来'+R.names(e.received))).join('');
+      body=title('招牌菜 · '+R.menu[id].name)+'<p>按同一道菜和同一套送货安排连续营业。最多三晚，缺料或够开宴就停。每晚照常收货，不动暖橙。</p>'+
+        G(line)+G(T('余额',s.tickets+' → '+plan.next.tickets+' 券')+T('最后库存',R.names(plan.next.pantry)))+
+        '<p>预计连开 '+plan.count+' 晚，'+plan.end+'。可返回改菜或只做一晚。</p>'+ask('连开 '+plan.count+' 晚');
+    }
+    if(type==='supply'){
+      body=title('加急补货')+'<p>每次花 2 券换 1 份，马上送到，不推进夜晚。暖橙需去果园摘，或等橙树结果。</p>'+T('余额',s.tickets+' 券')+
+        '<div class="two">'+['mushroom','shell'].map(k=>B('buy-'+k,R.goods[k]+' +1',k,'',!R.canBuy(s,k))).join('')+'</div>'+close;
+    }
+    if(type==='feast'){
+      const d=R.feast[arg],lack=R.gap(s.pantry,d.cost),n=18-s.tickets;
+      body=title('归航宴 · '+d.name)+'<p>'+d.motto+'</p>'+G(T('常客',R.stars(s)+' / 3')+T('餐券',s.tickets+' / 18')+T('备料',R.names(d.cost)))+
+        '<p>'+(!s.sun?'先招待三位常客。':'')+(n>0?'再赚 '+n+' 券。':'')+(Object.keys(lack).length?'缺 '+R.names(lack)+'。':'')+
+        (R.canFeast(s,arg)?'开宴会扣除上面的食材和 18 券，保存这次结局。之后可以回店。':'开宴前可以改选另一道。')+'</p>'+ask('开宴通关','feast',R.canFeast(s,arg));
+    }
+    if(type==='log'){
+      const route=V.dishes(s);
+      body=title('星图手账')+'<p>'+R.aim(s)+'</p>'+G(['fog','tide','sun'].map((k,i)=>T(['阿禾 · 雾星','小满 · 潮星','阿晴 · 暖星'][i],s[k]?route[i]+'  ✓':['等第一桌','等海味','扩店后用 1 橙做冻'][i])).join('')+
+        T('归航宴',s.ending?R.feast[s.ending.key].name:'三人落座 · 18 券与三地食材'))+
+        '<h3>店里的变化</h3><p>'+(!s.fog?'常客会留下第一份货，营业后还能继续送来。':(s.pier?'菇、贝每晚各到一份。':s.tide?'每晚一条船，可换菇或贝。':'阿禾每晚送菇。')+(s.window?'外带窗给单料菜多加 2 券。':'')+
+        (s.seed?'橙树还要 '+(R.nextFruit(s)?1:2)+' 晚结果。':'')+(s.escort?'夜班船员接过了饭包。':''))+'</p>'+
+        G(T('出航 / 撤退 / 战败',s.trips+' / '+s.withdrawals+' / '+s.losses)+T('总收入 − 总支出 = 余额',s.earned+' − '+s.spent+' = '+s.tickets))+
+        (s.logs.length?'<h3>最近六晚</h3>'+G(s.logs.map(r=>T('第 '+r.night+' 晚　'+(r.staff?'代班 · ':r.scheduled?'连开 · ':'')+R.menu[r.id].name,'+'+r.value+' 券 · 收 '+R.names(r.received))).join('')):'')+
+        '<p>'+(saved?'已自动保存在本浏览器。离开不消耗库存或时间。':'浏览器无法保存，当前进度仅保存在页面中。')+'</p>'+close;
+    }
+    if(type==='help')body=title('开一家深夜食堂')+
+      '<p><strong>归航宴</strong>　让阿禾、小满、阿晴入座，付 18 券做一桌三地合菜。顶部手账随时查看进度。</p>'+
+      '<p><strong>出航</strong>　点场景标志或操作区，自动走到目标。方向键或 WASD 行走，E 互动。途中可改点目标，Esc 停步。</p>'+
+      '<p><strong>带货</strong>　外围能分趟采。遇敌就躲向斜纹的另一边，反击两次通行。观潮图能预读两击并划过两键连躲。撤退保货，打输只丢船货。</p>'+
+      '<p><strong>营业</strong>　从阿禾入座开始，每晚选一道菜。先扣料卖出，再收常客送货。想换货就提前选船。只有卖夜宵才过夜，等几天也不扣钱。</p>'+
+      '<p><strong>扩店</strong>　小满入座后花 6 券增设双泊位或外带窗，再去暖星。日镜可转向，采收时才确定。橙苗每两晚结果。</p>'+
+      '<p><strong>连开</strong>　阿晴入座后，选饭团、贝串或烩饭，能连续卖两晚以上时可预览连开。按选好的船逐晚补货，最多三晚，凑齐宴席就停。</p>'+
+      '<p><strong>继续</strong>　用同一浏览器打开同一路径的游戏自动读档。手账里能核对收支，重开需确认。</p>'+close;
+    dialog.innerHTML=body;
+    dialog.showModal();dialog.scrollTop=0;
+  }
+  dialog.addEventListener('close',()=>{world.halt=dialog.open;});
+  function act(id) {
+    if(FogPortal.isOpen())return;
+    if(id==='fogFight'||id==='fogPractice'){
+      if(world.swinging||dialog.open)return;
+      const fight=id==='fogFight';
+      if(fight&&!FogPortal.eligible(state))return;
+      world.cancelWalk();clearGesture();toast('');
+      const enter=()=>{
+        world.halt=true;
+        FogPortal.open(fight,result=>{
+          world.halt=false;
+          if(!result)return;
+          commit('diceRun',result);
+          toast(({win:'骰战获胜 · 两份雾菇已入库。',protected:'寄存生效 · 战败仍带回 1 份雾菇。',lost:'骰战失利 · 可以免费再次出航。',retreat:'已撤退 · 1 份雾菇入库。'})[result]);
+        });
+      };
+      return fight?go('guard',enter):enter();
+    }
+
+    if(dialog.open){
+      if(!['accept','cancel','locate'].includes(id)&&!id.startsWith('buy-'))return;
+      dialog.close();world.halt=false;
+      if(id==='accept'&&confirmAction){
+        const [a,k]=confirmAction;
+        if(a==='reset')return reset();
+        if(a==='delegate')return go('dock',()=>commit(a,k));
+        if(a==='pack'||a==='feast'||a==='schedule')return go('stove',()=>commit(a,k));
+        return commit(a,k);
+      }
+      if(id.startsWith('buy-'))return commit('buy',id.slice(4));
+      if(id==='locate')switchTab('route');
+      return;
+    }
+    if(['help','reset','log'].includes(id))return showDialog(id);
+    if(id==='sound')return toggleAudio();
+    if (world.swinging) return;
+    world.cancelWalk();
+    if (id.startsWith('chart-')||id.startsWith('select-')) return choosePlanet(id.split('-')[1]);
+    if (state.scene==='port'||state.scene==='complete') return portAction(id);
+    if (state.scene==='field') return fieldAction(id);
+    if (state.scene==='battle') {
+      if (id==='withdraw') return commit('withdraw');
+      if (['left','right'].includes(id)) return world.dodge(id,()=>commit('dodge',id));
+    }
+    if (state.scene==='lost' && ['goHome','retry'].includes(id)) commit(id);
+  }
+  // The chart lets the player enter both directions in one drag. Use the
+  // actual endpoints, including wrong ones. A tap is still a single dodge.
+  let gesture=null, suppressClick=false, previousTap=null;
+  function clearGesture() {
+    gesture?.start.classList.remove('held');
+    gesture=null;
+  }
+  // With reduced motion the next action can appear under the same finger
+  // immediately. Keep consecutive dodges in the same direction valid.
+  function replacedUnderFinger(e,b) {
+    const prior=previousTap, x=e.clientX, y=e.clientY, t=e.timeStamp;
+    if (prior && t-prior.t<240 && Math.hypot(x-prior.x,y-prior.y)<18 &&
+        !prior.el.getClientRects().length && prior.el.dataset.do!==b?.dataset.do) {
+      prior.t=t;
+      return true;
+    }
+    previousTap=b && !b.disabled?{el:b,x,y,t}:null;
+    return false;
+  }
+  document.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    suppressClick=false;
+    clearGesture();
+    const start=e.target.closest('button[data-do]');
+    if (!start || start.disabled) return;
+    const combo=start.matches('#actions .sequence .landing') && !world.busy && !dialog.open;
+    if (!combo && e.pointerType!=='touch') return;
+    gesture={start,id:e.pointerId,origin:state,combo};
+    if (combo) {
+      start.setPointerCapture(e.pointerId);
+      start.classList.add('held');
+    }
+  });
+  document.addEventListener('pointerup',e=>{
+    if (gesture?.id!==e.pointerId) return;
+    const {start,origin,combo}=gesture;
+    const end=document.elementFromPoint(e.clientX,e.clientY)?.closest('button[data-do]');
+    clearGesture();
+    // After a drag a mobile browser may omit the next synthetic click.
+    // Resolve touch taps on release, swallowing only the compatibility click.
+    suppressClick=true;
+    if (!end || state!==origin || !start.isConnected || start.disabled) return;
+    if (end===start) {
+      if (!replacedUnderFinger(e,start)) act(start.dataset.do);
+      return;
+    }
+    if (!combo || !end.matches('#actions .sequence .landing') || world.busy || dialog.open) return;
+    const first=start.dataset.do,second=end.dataset.do;
+    world.dodge(first,()=>{
+      commit('dodge',first);
+      if (state.scene==='battle' && state.hits===1) world.dodge(second,()=>commit('dodge',second));
+    });
+  });
+  document.addEventListener('pointercancel',clearGesture);
+  window.addEventListener('blur',clearGesture);
+  document.addEventListener('visibilitychange',clearGesture);
+  document.addEventListener('pointerdown',unlockSound,{passive:true});
+  document.addEventListener('click',e=>{
+    if (!e.detail) return;
+    if (suppressClick || replacedUnderFinger(e,e.target.closest('button[data-do]'))) {
+      suppressClick=false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  },true);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-do]');
+    if (b && !b.disabled) act(b.dataset.do);
+  });
+  document.addEventListener('keydown',e=>{
+    if (FogPortal.isOpen() || dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    unlockSound();
+    const key=e.key.toLowerCase();
+    if (state.scene==='complete' || world.swinging || (world.walking && e.repeat) || state.scene==='lost') return;
+    if (state.scene==='battle') {
+      if (e.repeat) return;
+      if (['a','arrowleft'].includes(key)) act('left');
+      else if (['d','arrowright'].includes(key)) act('right');
+      else return;
+    } else {
+      const dir={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],
+        arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]}[key];
+      if (dir) world.nudge(...dir);
+      else if (key==='e'&&!e.repeat) world.nearest();
+      else if (key==='escape' && world.walking) world.cancelWalk();
+      else return;
+    }
+    e.preventDefault();
+  });
+  world.configure(state,'start'); render();
+  if(!saved)toast(corrupt?'存档损坏，旧档仍保留。确认重开后恢复保存。':'本次无法保存，请勿刷新。',6000);
+  else if(journal.length)toast('已接着上次的进度 · '+(state.planet?R.planets[state.planet]:V.aim(state)),2000);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b141e">
+  <title>星港食堂 · 归航夜</title>
+  <link rel="stylesheet" href="./src/game.css">
+  <link rel="stylesheet" href="./src/night.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand"><span data-icon="logo"></span><strong>星港食堂</strong></div>
+      <nav id="chart" aria-label="星图"></nav>
+      <div class="tools">
+        <button data-do="log" class="tool log" aria-label="星图手账"><i data-icon="book"></i><span>手账</span></button>
+        <button data-do="sound" class="tool" aria-label="关闭音效" title="关闭音效"><i data-icon="sound"></i></button>
+        <button data-do="help" class="tool" aria-label="玩法" title="玩法"><i data-icon="help"></i></button>
+        <button data-do="reset" class="tool reset" aria-label="重置" title="重置"><i data-icon="reset"></i><span>重置</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="stage" aria-label="可移动的场景">
+        <canvas id="world" aria-label="点地面行走，点场景标记前往互动"></canvas>
+        <div id="location"></div>
+        <div id="trip"></div>
+        <div id="markers"></div>
+        <div id="floatText" aria-hidden="true"></div>
+        <div id="guide"></div>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside aria-label="操作台">
+        <div id="ledger"></div><div id="inventory"></div>
+        <div id="tabs"></div><div id="panel" aria-live="polite"></div>
+        <div id="actions"></div>
+      </aside>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  </div>
+  <noscript>请在启用 JavaScript 的浏览器中打开本文件。</noscript>
+  <script src="./src/rules.js"></script>
+  <script src="./src/service.js"></script>
+  <script src="./src/terrain.js"></script>
+  <script src="./src/models.js"></script>
+  <script src="./src/lights.js"></script>
+  <script src="./src/world.js"></script>
+  <script src="./src/icons.js"></script>
+  <script src="./src/views.js"></script>
+  <script src="./src/night.js"></script>
+  <script src="./src/game.js"></script>
+</body>
+</html>

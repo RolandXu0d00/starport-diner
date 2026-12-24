@@ -1,0 +1,9 @@
+/source/试航记录/
+/source/骰战/试玩记录/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.mjpg
+.env
+.env.*
