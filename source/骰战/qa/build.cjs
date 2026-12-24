@@ -49,7 +49,7 @@ const style='<style>#fogModal{margin:0;padding:0;border:0;border-radius:0;width:
 const data='<textarea hidden id="fogSource">'+small.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea>';
 const full=once(once(pack(base),'</head>',style+'</head>'),'<body>','<body>'+data).replace(/<title>.*?<\/title>/,'<title>星港食堂 · 双骰版</title>');
 if(!full.includes("starport-dice-v1")||full.includes('<script src=')||small.includes('<script src='))throw Error('Unresolved game dependency');
-for(const [name,raw] of [['dice.html',small],['index.html',full]]) {
+for(const [name,raw] of [['dice.html',small],['classic.html',full]]) {
  fs.writeFileSync(path.resolve(base,"..",name),raw);console.log(name,Buffer.byteLength(raw));
 }
 fs.mkdirSync(path.join(dice,'试玩记录'),{recursive:true});

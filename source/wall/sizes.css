@@ -1,0 +1,113 @@
+#inventory,#ledger{position:fixed}
+@media(max-width:1200px){
+ #actions .main,#actions .landing{padding:0 17px;font-size:17px;min-height:53px}
+ #chart{left:46%}
+ #tabs{gap:6px}#tabs button{padding:0 5px;font-size:14px}
+ .button{padding:0 12px;font-size:15px}
+ #actions,#panel{gap:9px}
+ .order{padding:9px 12px 9px 44px;min-height:67px;gap:5px}
+ .order>.portrait{width:69px;height:69px}
+ .order strong{font-size:16px}.order small{font-size:13px}
+ .button.practice{font-size:14px}
+}
+@media(max-width:1030px) and (min-width:761px){
+ :root{--pad:14px;--top:71px;--bottom:96px;--side:329px}
+ .tool{width:36px}.tool svg{width:20px;height:20px}
+ #ledger{right:167px}#ledger button{font-size:0;gap:4px}
+ #ledger b{font-size:17px}.brand{font-size:17px}
+ .star{font-size:12px;min-width:41px}
+ #chart{left:45%}.track{width:19px}
+ #app[data-sheet=no] #tabs{bottom:87px;left:auto;right:var(--pad);transform:none;min-height:44px}
+ #app[data-sheet=no]:has(#tabs:not(:empty)){--bottom:130px}
+ #app[data-sheet=yes] #panel{padding:14px;gap:8px}
+ #app[data-sheet=yes] #actions .button{font-size:15px;padding:0 9px}
+ #actions .main,#actions .landing{font-size:16px;padding:0 13px}
+ .mark{font-size:12px}.mark>span{padding:5px 7px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:640px){
+ :root{--pad:14px;--top:115px;--bottom:190px}
+ #app{display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:auto}
+ header{position:relative;inset:auto;height:var(--top);margin-inline:var(--pad);align-items:flex-start;flex:none}
+ .brand{font-size:17px;gap:3px;letter-spacing:1px;height:52px}.emblem{width:38px;height:38px}
+ .tools{gap:0;height:52px}.tool{width:35px}.tool svg{width:19px;height:19px}
+ #chart{top:54px;left:50%;gap:0;width:min(92%,400px);justify-content:space-between}
+ .track{flex:1}.star{font-size:12px;gap:3px}
+ .star i{width:24px;height:24px}
+ #ledger{top:calc(4px + env(safe-area-inset-top));right:calc(var(--pad) + 145px)}
+ #ledger button{font-size:0;gap:2px}#ledger svg{width:23px;height:23px}#balance{font-size:17px}
+ #inventory{position:absolute;top:calc(var(--top) + env(safe-area-inset-top));font-size:12px;right:var(--pad)}
+ .bag{gap:9px;justify-content:center}.bag>b{font-size:12px}
+ main{display:flex;flex:1;flex-direction:column;min-height:0}
+ #app #stage,#app[data-sheet=yes] #stage{position:relative;inset:auto;flex:1;min-height:215px;margin-top:4px}
+ #stage:has(+aside #inventory:not(:empty)){margin-top:23px}
+ #app[data-sheet=yes] #stage:has(+aside #inventory:not(:empty)){margin-top:23px}
+ #app aside,#app[data-sheet=yes] aside{position:static;inset:auto;width:auto;min-height:0;max-height:min(51dvh,530px);display:flex;flex-direction:column;padding:0 var(--pad) 18px;gap:10px;justify-content:flex-end;align-items:stretch}
+ #app[data-sheet=yes] aside{max-height:calc(100dvh - var(--top) - 240px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #app :is(#tabs,#panel,#actions){position:static;transform:none;inset:auto}
+ #app #tabs,#app[data-sheet=yes] #tabs{min-height:40px;justify-content:center;gap:17px;flex-shrink:0}
+ #tabs button{min-height:40px;font-size:14px}
+ #app #actions,#app[data-sheet=yes] #actions{min-height:49px;justify-content:center;margin:0;gap:10px}
+ #app #actions .button{min-height:48px;font-size:15px;padding:0 12px;flex:auto;letter-spacing:0}
+ #app #actions .main{font-size:17px}
+ #app #actions .two{flex:1}
+ #app #actions .practice{flex-grow:0}
+ #app[data-page=battle] #actions{flex-wrap:wrap}
+ #app[data-page=battle] #actions .button{font-size:14px;padding:0 7px;gap:3px}
+ #app #panel{justify-content:space-between;gap:6px}
+ #app[data-sheet=yes] #panel{padding:12px 14px;gap:7px;justify-content:flex-start;box-shadow:0 3px #d3a581}
+ #app[data-sheet=yes] #panel:before{height:4px}
+ .order{min-height:67px;margin:0 0 0 16px;flex:1;padding:9px 10px 9px 49px;gap:0;border-radius:7px 17px 17px 7px;justify-content:space-between}
+ .order>.portrait{left:-21px;bottom:2px}
+ .order small{font-size:13px}.order strong{font-size:16px}
+ #panel .button.practice{flex-direction:column;gap:1px;font-size:13px}
+ #panel:has(.mirrors) .order{padding-left:13px;margin:0}
+ #panel:has(.mirrors) .portrait{display:none}
+ .mirrors{gap:6px}.mirrors .button{font-size:13px;padding:0 8px;gap:3px;min-height:44px}
+ .mark{font-size:12px}.mark>span{gap:3px;padding:5px 7px;border-radius:7px}.mark svg{width:14px;height:14px}
+ .anchor{padding-bottom:2px}
+ #toast{font-size:13px;top:0}
+ .dish{padding:5px}.card,.recipeChoice{padding:7px}
+ .recipeChoice>.portrait{width:44px;height:44px}
+ .headline p,.recipeChoice small,.sub{font-size:13px}
+ h1,h2{font-size:19px}
+ .dish-grid{gap:4px}.dispatch{padding-top:3px}
+ .extras .button{min-height:35px}
+ #dialog{padding:18px}.tally{font-size:14px}
+}
+@media(max-width:375px){
+ :root{--pad:9px;--top:99px}
+ .brand{font-size:15px;letter-spacing:0}.emblem{width:30px;height:30px}
+ .tool{width:32px}#ledger{right:142px}
+ #chart{top:47px}.star i{height:20px;width:20px}
+ #app #panel .order small{font-size:12px}
+ #app[data-sheet=yes] #panel{padding:9px 11px}
+ #app #actions .button,#app #actions .main{font-size:14px;padding:0 8px}
+ .recipeChoice>.portrait{width:38px;height:38px}
+ .recipeChoice{gap:7px;padding:5px}
+ .mark{font-size:11px}.mark>span{padding:5px}.dish{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:600px) and (min-width:641px){
+ :root{--top:48px;--bottom:78px;--pad:12px;--side:300px}
+ .brand{font-size:15px}.emblem{width:33px;height:33px}.tool{width:32px}
+ #chart{top:5px;left:44%}.star{font-size:11px;flex-direction:row;min-width:48px}
+ .star i{width:18px;height:18px}.star i svg{width:14px;height:14px}
+ .track{margin:0 2px;width:13px}
+ #ledger{right:150px}#inventory{font-size:11px}.bag{gap:6px}.bag>b{display:none}
+ #app[data-sheet=no] #tabs{bottom:7px;left:48%;right:auto;transform:translateX(-50%)}
+ #app[data-sheet=no]:has(#tabs:not(:empty)){--bottom:76px}
+ #tabs button{font-size:12px;padding:0 5px}#tabs svg{display:none}
+ #actions,#panel{bottom:10px;min-height:56px}
+ #actions .main,#actions .landing,.button{font-size:14px;padding:0 10px;min-height:43px}
+ .order{min-height:53px;padding:5px 10px 5px 31px}.order>.portrait{width:55px;height:55px}
+ .order strong{font-size:14px}.order small{font-size:11px}
+ .mark{font-size:11px;min-height:35px}.mark>span{padding:4px 6px;gap:4px}
+ .mark svg{width:14px;height:14px}
+ #app[data-sheet=yes] aside{bottom:7px}
+ #app[data-sheet=yes] #tabs{min-height:36px}
+ #app[data-sheet=yes] #actions{min-height:48px;margin-top:5px}
+ #app[data-sheet=yes] #actions .button{min-height:41px;font-size:14px}
+ #app[data-sheet=yes] #panel{padding:10px;gap:5px}
+ .dish{font-size:13px;padding:4px}.dish small{font-size:11px}
+ h1,h2{font-size:18px}.headline p,.sub{font-size:12px}.recipeChoice{padding:3px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
